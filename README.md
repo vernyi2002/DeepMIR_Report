@@ -21,7 +21,7 @@ Other files:
 | File | What it is | Edit? |
 |---|---|---|
 | `dmir_report.tex` | Main file. Just pulls in the `sections/` files in order | P4 only |
-| `ISMIRtemplate.bib` | References. Send your citations to P4, who adds them here | P4 only |
+| `references.bib` | References. Send your citations to P4, who adds them here | P4 only |
 | `figures/` *(create when needed)* | Figures, named with your section, e.g. `figures/6_1_main_table.pdf` | Your own figures |
 | `ISMIR2026_template.tex` / `.pdf` | **Reference only.** Original ISMIR template with formatting rules and LaTeX examples | ❌ |
 | `ismir.sty`, `cite.sty`, `IEEEtran.bst`, `cc_by.*` | ISMIR style files | ❌ |

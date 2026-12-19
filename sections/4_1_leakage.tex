@@ -3,3 +3,51 @@
 
 \subsection{Measuring Leakage: RRI and the Era Model}\label{subsec:measuring_leakage}
 % MERT fine-tuned on Music4All (ft / ft2)
+In this paper, we proposed Relative Reference Influence (RRI) metrics to measure on the performance of 
+generated song A with chorus B.
+
+Let $d(\cdot,\cdot)$ denote the distance between two audio segments in a given feature space.
+For each song we generate $N$ candidates with seeds $s = 1,\dots,N$ for both
+the method under test and the baseline ($N=5$ in our experiments), and average the
+distances over seeds:
+\begin{align}
+    \bar d(A, B)   &= \frac{1}{N}\sum_{s=1}^{N} d(A_s, B), \label{eq:mean_dist}\\
+    \bar d(A_0, B) &= \frac{1}{N}\sum_{s=1}^{N} d(A_{0,s}, B). \label{eq:mean_dist_base}
+\end{align}
+RRI is defined as
+\begin{equation}\label{eq:rri}
+    \mathrm{RRI} = \frac{d(A_0, B) - d(A, B)}{d(A_0, B)},
+\end{equation}
+where $B$ is the reference chorus, $A$ is the song generated with $B$ as
+context, and $A_0$ is the baseline song generated under the same text prompt but
+without $B$'s audio as context. 
+An RRI of 0 means that $A$ is no closer to $B$ than the baseline is, a positive
+value means that $B$ pulled the generation towards itself (1 when
+$d(A,B)=0$), and a negative value means that $A$ is further from $B$ than the
+baseline is.
+
+We compute RRI separately on harmony and production features, because the desired
+outcome differs between them: $A$ should follow the harmony of $B$ but not
+inherit its old mixing sound. We also measure the era shift, the difference in
+predicted release year between $A$ and $A_0$, to quantify how the amount of $B$
+given to the model affects leakage. \tabref{tab:rri_aspects} summarizes the
+three measures.
+
+\begin{table}[!ht]
+    \centering
+    \small
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}@{}}
+        \toprule
+        \textbf{Measure} & \textbf{Features} & \textbf{Desired value}\\
+        \midrule
+        Harmony RRI & Key, note mix, chord sequence & Higher is better, but 1 means $A$ copies the harmony of $B$ exactly, which is not desired\\
+        \addlinespace
+        Production RRI & Tone balance, brightness, stereo width, loudness, punchiness & Around 0 or below; above 0 means the old mixing sound of $B$ leaks into $A$\\
+        \addlinespace
+        Era shift (years) & Predicted release year of $A$ relative to $A_0$ & 0 is best\\
+        \bottomrule
+    \end{tabular}
+    \caption{Aspects measured by RRI and the era shift.}\label{tab:rri_aspects}
+\end{table}
+
+To measure the era of generated part of the song A, we build an era classifier model using MERT-v1-95M
