@@ -9,12 +9,14 @@ Our final report, written in LaTeX with the official **ISMIR 2026** paper templa
 | `dmir_report.tex` | **The report itself.** Title, authors, abstract and all sections | ✅ Yes |
 | `ISMIRtemplate.bib` | References (BibTeX). Add your citations here | ✅ Yes |
 | `figures/` *(create if needed)* | Put your figures here and include them with `\includegraphics{figures/xxx.png}` | ✅ Yes |
+| `ISMIR2026_template.tex` / `.pdf` | **Reference only.** The original, unmodified ISMIR template. Read it for formatting rules and LaTeX examples (figures, tables, equations, citations) | ❌ Don't edit |
 | `ismir.sty`, `cite.sty`, `IEEEtran.bst` | ISMIR style and citation formatting | ❌ Don't touch |
 | `cc_by.eps`, `cc_by.pdf`, `cc_by.png` | Creative Commons logo used on page 1 | ❌ Don't touch |
 | `example.png` | Example figure from the template. Delete once we have real figures | — |
 
 ## Which file to view
 
+- **`ISMIR2026_template.pdf`**: the official guidelines. Check it when you're unsure how to format something.
 - **`dmir_report.pdf`**: the compiled report. Open it to see how the paper looks.
   It only updates after someone compiles `dmir_report.tex` and commits the new PDF.
 
