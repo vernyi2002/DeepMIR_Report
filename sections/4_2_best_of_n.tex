@@ -2,3 +2,64 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 \subsection{Best-of-$N$ Picker Without Training}\label{subsec:best_of_n}
+For each song we generate $N=5$ candidates $A_1,\dots,A_5$ with the same method (one per
+random seed) and keep the one with the highest score
+\begin{equation}
+  \begin{split}
+    s(A_i) = {} & \tfrac{1}{2}\left[\mathrm{RRI}_{\mathrm{key}}(A_i) + \mathrm{RRI}_{\mathrm{chroma}}(A_i)\right]\\
+                & - w \cdot \max\!\left(0,\, -\Delta y(A_i)\right),
+  \end{split}
+  \label{eq:rerank}
+\end{equation}
+where $w = 0.1$ per year.
+The first term rewards candidates for preserving the harmony of the original chorus
+$B$: $\mathrm{RRI}_x(A_i)$ is Eq.~(\ref{eq:rri}) computed for a single candidate, using $d_x(A_i,B)$
+in place of the seed-averaged $\bar d_x(A,B)$.
+
+The second term penalises candidates that sound older than the text-only baseline $A_0$.
+The era shift is defined as
+\begin{equation}
+  \Delta y(A_i) = \hat y(A_i) - \bar{\hat y}(A_0),
+\end{equation}
+where $\hat y$ is the predicted year of the \emph{unaugmented} era classifier
+(\secref{subsec:measuring_leakage}) and $\bar{\hat y}(A_0)$ its mean over the 5 text-only seeds.
+The augmented classifier, which produces all reported era results, is never used for selection.
+
+The hinge $\max(0,-\Delta y)$ penalises only candidates judged to be older than $A_0$; candidates at
+least as modern as $A_0$ are ranked by harmony alone.
+
+The weight $w$ converts years to the RRI scale: a candidate 10 years older than $A_0$ loses
+1.0, roughly the full range of the harmony term. We did not tune $w$. Dropping the era term ($w=0$)
+changes the pick for 46\% of songs, whereas halving or doubling $w$ changes the selection
+for only 15\% and 10\% of songs, respectively.
+
+Chord-progression and production RRI are deliberately left out of the score, so they serve
+as held-out checks (\tabref{tab:rerank}). The picker needs no training, but it requires
+$N$ generations per song.
+
+\begin{table}[t]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{M1}} & \multicolumn{2}{c}{\textbf{it2}}\\
+        \cmidrule(lr){2-3}\cmidrule(l){4-5}
+        \textbf{Measure} & Random & Pick & Random & Pick\\
+        \midrule
+        \multicolumn{5}{@{}l}{\emph{Used by the score}}\\
+        Harmony RRI (key, chroma)      & 0.01  & 0.51  & 0.14  & 0.54\\
+        Era shift, unaug.\ (yr)        & $-5.6$ & $-1.3$ & $-2.3$ & $-0.1$\\
+        \midrule
+        \multicolumn{5}{@{}l}{\emph{Held out}}\\
+        Era shift, aug.\ (yr)          & $-5.4$ & $-1.8^{***}$ & $-2.1$ & $-0.3^{***}$\\
+        Chord-progression RRI          & 0.14  & 0.20  & 0.14  & 0.19$^{*}$\\
+        Production RRI                 & 0.08  & 0.04  & 0.09  & 0.07\\
+        \bottomrule
+    \end{tabular}
+    \caption{Best-of-$N$ picker vs.\ a random seed (mean over the 5 seeds), D3--D6 pooled,
+    79 songs per method. Held-out measures are never seen by the score.
+    Wilcoxon signed-rank test, pick vs.\ random: $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$;
+    unmarked held-out differences are not significant.}
+    \label{tab:rerank}
+\end{table}
