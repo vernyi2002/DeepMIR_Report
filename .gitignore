@@ -7,3 +7,6 @@
 *.fdb_latexmk
 *.fls
 *.toc
+
+# Compiled report: each person compiles locally (binary files cannot be merged)
+dmir_report.pdf
