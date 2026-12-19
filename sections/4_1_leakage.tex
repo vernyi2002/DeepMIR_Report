@@ -30,10 +30,15 @@ of $B$'s audio beyond what the text provides.
 We compute RRI separately for harmony and production features, because the
 desired outcome differs between them: $A$ should follow the harmony of $B$ but
 not inherit its old mixing sound. For each group we compute one RRI per
-feature and report their mean. We also measure the era shift, the difference
+feature and report their mean. We write $\mathrm{RRI}_x$ for the RRI of a
+single feature $x$. The harmony RRI is the mean of
+$\mathrm{RRI}_{\mathrm{key}}$ and $\mathrm{RRI}_{\mathrm{chroma}}$; we report
+chord-progression RRI ($\mathrm{RRI}_{\mathrm{prog}}$) separately, since it
+measures whether $A$ reuses $B$'s chord sequence rather than its key and
+pitch content. We also measure the era shift, the difference
 in predicted release year between $A$ and $A_0$ (averaged over seeds; negative
 means $A$ sounds older), to quantify how much of $B$'s era leaks into $A$.
-\tabref{tab:rri_aspects} summarizes the three measures.
+\tabref{tab:rri_aspects} summarizes the four measures.
 
 \begin{table}[!ht]
     \centering
@@ -42,7 +47,9 @@ means $A$ sounds older), to quantify how much of $B$'s era leaks into $A$.
         \toprule
         \textbf{Measure} & \textbf{Features} & \textbf{Desired value}\\
         \midrule
-        Harmony RRI & Key, chroma (note mix), chord progression & Higher is better, but 1 means $A$ copies the harmony of $B$ exactly, which is not desired\\
+        Harmony RRI & Key, chroma (note mix) & Higher is better, but 1 means $A$ copies the harmony of $B$ exactly, which is not desired\\
+        \addlinespace
+        Chord-progression RRI & Chord sequence (best match over 12 transpositions) & Higher is better; $A$ reuses $B$'s chord sequence\\
         \addlinespace
         Production RRI & Tone balance, brightness, stereo width, loudness, punchiness & Around 0 or below; above 0 means the old mixing sound of $B$ leaks into $A$\\
         \addlinespace
@@ -66,18 +73,23 @@ centres 1972, 1985, 1995, 2005 and 2015.
 Training follows LP-FT~\cite{kumar2022finetuningdistortpretrainedfeatures}:
 we first train a linear head on frozen MERT features, and then fine-tune the
 head together with the top 8 of MERT's 12 transformer layers (learning rate
-$2\times10^{-5}$, 30\,s clips). During fine-tuning, each clip is randomly
-pitch-shifted by up to $\pm 2$ semitones and time-stretched by
-$0.87$--$1.15\times$, so that the model cannot use key or tempo as shortcuts
-for era. The model reaches $55.9 \pm 0.4\%$ balanced accuracy over 3 seeds
-(chance 20\%; the deployed seed scores 55.5\%), $82.3\%$ within $\pm 1$
-decade, and $44.8\%$ on the FMA dataset~\cite{fma_dataset} (3 classes, chance 33\%),
-the unseen dataset our test songs are drawn from. Augmentation makes it robust to pitch: shifting
-test clips by $+2$ semitones moves the predicted year by $-0.1$ years on
-average, against $-1.8$ years without augmentation.
+$2\times10^{-5}$, 30\,s clips). During fine-tuning, each clip is
+pitch-shifted by up to $\pm 2$ semitones with probability 0.5 and
+time-stretched by $0.87$--$1.15\times$ with probability 0.5, so that the model
+relies less on key and tempo as shortcuts for era. The model reaches
+$55.9 \pm 0.5\%$ balanced accuracy (mean $\pm$ s.d.\ over 3 seeds; chance 20\%;
+the deployed seed scores 55.5\%), $82.3\%$ within $\pm 1$ decade, and $44.8\%$
+on 4,397 clips of the FMA dataset~\cite{fma_dataset} (3 classes: before 2000,
+2000s, 2010s; chance 33\%), the unseen dataset our test songs are drawn from.
+Averaged over the 3 seeds, shifting test clips by $+2$ semitones moves the
+predicted year by $-0.1$ years ($-1.8$ without augmentation), and speeding them
+up by 10\% moves it by $+0.5$ years ($-1.4$ without augmentation), so
+augmentation removes the pitch shortcut and reduces the tempo shortcut.
 
-We also train a second era classifier without augmentation (56.2\%), which is
-used only for selection: to choose DPO training pairs in Module~2 and to score
-candidates in the best-of-$N$ picker (\secref{subsec:best_of_n}). All era results reported
-in this paper come from the augmented classifier, so they are measured by a
-judge that neither the trained models nor the picker ever optimized against.
+We also train a second era classifier without augmentation (56.2\% over 3
+seeds; the deployed seed scores 56.5\%), which is used only for selection: to
+choose DPO training pairs in Module~2 and to score candidates in the
+best-of-$N$ picker (\secref{subsec:best_of_n}). All era results reported in
+this paper come from the augmented classifier, which was never used for
+training or for picking candidates. It was used on D3 to choose between DPO
+variants, which is why D4--D6 were built afterwards as fresh test sets.
