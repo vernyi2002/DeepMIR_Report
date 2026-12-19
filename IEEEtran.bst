@@ -1959,7 +1959,6 @@ FUNCTION {article}
   format.date "year" output.warn
   format.note output
   format.url output
-  new.block
   format.doi output
   fin.entry
   if.url.std.interword.spacing
@@ -1985,7 +1984,6 @@ FUNCTION {book}
   format.number output
   format.note output
   format.url output
-  new.block
   format.doi output
   fin.entry
   if.url.std.interword.spacing
@@ -2091,7 +2089,6 @@ FUNCTION {inproceedings}
   format.pages output
   format.note output
   format.url output
-  new.block
   format.doi output
   fin.entry
   if.url.std.interword.spacing
