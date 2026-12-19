@@ -3,35 +3,37 @@
 
 \subsection{Measuring Leakage: RRI and the Era Model}\label{subsec:measuring_leakage}
 % MERT fine-tuned on Music4All (ft / ft2)
-In this paper, we proposed Relative Reference Influence (RRI) metrics to measure on the performance of 
-generated song A with chorus B.
+We propose the Relative Reference Influence (RRI) to measure how much the
+reference chorus $B$ influences the generated sections $A$. Here $A$ is the
+generated audio outside the chorus region, i.e.\ the song with $B$ removed.
 
-Let $d(\cdot,\cdot)$ denote the distance between two audio segments in a given feature space.
-For each song we generate $N$ candidates with seeds $s = 1,\dots,N$ for both
-the method under test and the baseline ($N=5$ in our experiments), and average the
-distances over seeds:
+Let $d(\cdot,\cdot)$ denote the distance between two audio segments in a given
+feature space. For each song we generate $N$ candidates with seeds
+$s = 1,\dots,N$ for both the method under test and the baseline ($N=5$ in our
+experiments), and average the distances over seeds:
 \begin{align}
     \bar d(A, B)   &= \frac{1}{N}\sum_{s=1}^{N} d(A_s, B), \label{eq:mean_dist}\\
     \bar d(A_0, B) &= \frac{1}{N}\sum_{s=1}^{N} d(A_{0,s}, B). \label{eq:mean_dist_base}
 \end{align}
 RRI is defined as
 \begin{equation}\label{eq:rri}
-    \mathrm{RRI} = \frac{d(A_0, B) - d(A, B)}{d(A_0, B)},
+    \mathrm{RRI} = \frac{\bar d(A_0, B) - \bar d(A, B)}{\bar d(A_0, B)},
 \end{equation}
-where $B$ is the reference chorus, $A$ is the song generated with $B$ as
-context, and $A_0$ is the baseline song generated under the same text prompt but
-without $B$'s audio as context. 
-An RRI of 0 means that $A$ is no closer to $B$ than the baseline is, a positive
-value means that $B$ pulled the generation towards itself (1 when
-$d(A,B)=0$), and a negative value means that $A$ is further from $B$ than the
-baseline is.
+where $A$ is generated with $B$ as audio context and $A_0$ is the baseline
+generated from the same text prompt without $B$'s audio. An RRI of 0 means
+that $A$ is no closer to $B$ than the baseline is, a positive value means that
+$B$ pulled the generation towards itself (1 when $\bar d(A,B)=0$), and a
+negative value means that $A$ is further from $B$ than the baseline is. Since
+the text prompt already states $B$'s key and tempo, RRI measures the influence
+of $B$'s audio beyond what the text provides.
 
-We compute RRI separately on harmony and production features, because the desired
-outcome differs between them: $A$ should follow the harmony of $B$ but not
-inherit its old mixing sound. We also measure the era shift, the difference in
-predicted release year between $A$ and $A_0$, to quantify how the amount of $B$
-given to the model affects leakage. \tabref{tab:rri_aspects} summarizes the
-three measures.
+We compute RRI separately for harmony and production features, because the
+desired outcome differs between them: $A$ should follow the harmony of $B$ but
+not inherit its old mixing sound. For each group we compute one RRI per
+feature and report their mean. We also measure the era shift, the difference
+in predicted release year between $A$ and $A_0$ (averaged over seeds; negative
+means $A$ sounds older), to quantify how much of $B$'s era leaks into $A$.
+\tabref{tab:rri_aspects} summarizes the three measures.
 
 \begin{table}[!ht]
     \centering
@@ -40,14 +42,41 @@ three measures.
         \toprule
         \textbf{Measure} & \textbf{Features} & \textbf{Desired value}\\
         \midrule
-        Harmony RRI & Key, note mix, chord sequence & Higher is better, but 1 means $A$ copies the harmony of $B$ exactly, which is not desired\\
+        Harmony RRI & Key, chroma (note mix), chord progression & Higher is better, but 1 means $A$ copies the harmony of $B$ exactly, which is not desired\\
         \addlinespace
         Production RRI & Tone balance, brightness, stereo width, loudness, punchiness & Around 0 or below; above 0 means the old mixing sound of $B$ leaks into $A$\\
         \addlinespace
-        Era shift (years) & Predicted release year of $A$ relative to $A_0$ & 0 is best\\
+        Era shift (years) & Predicted release year of $A$ minus that of $A_0$ & 0 is best; negative means $A$ sounds older\\
         \bottomrule
     \end{tabular}
     \caption{Aspects measured by RRI and the era shift.}\label{tab:rri_aspects}
 \end{table}
 
-To measure the era of generated part of the song A, we build an era classifier model using MERT-v1-95M
+To measure the era of the generated sections, we build an era classifier with
+MERT-v1-95M~\cite{li_mert_2024}, a self-supervised model pretrained on music,
+as the backbone. Since generated audio has no era labels, we train the
+classifier on real recordings from Music4All~\cite{9145170}, which gives a
+release year for every track. We group the years into five decade classes
+(1960s--70s, 1980s, 1990s, 2000s, 2010s) and use 9,028 clips, split by artist
+into 6,275 for training, 1,389 for validation and 1,364 for testing, so that no
+artist appears in more than one split. The predicted year of a clip is the
+expected year under the classifier's decade probabilities, using decade
+centres 1972, 1985, 1995, 2005 and 2015.
+
+Training follows LP-FT~\cite{kumar2022finetuningdistortpretrainedfeatures}:
+we first train a linear head on frozen MERT features, and then fine-tune the
+head together with the top 8 of MERT's 12 transformer layers (learning rate
+$2\times10^{-5}$, 30\,s clips). During fine-tuning, each clip is randomly
+pitch-shifted by up to $\pm 2$ semitones and time-stretched by
+$0.87$--$1.15\times$, so that the model cannot use key or tempo as shortcuts
+for era. The model reaches $55.9 \pm 0.4\%$ balanced accuracy over 3 seeds
+(chance 20\%; the deployed seed scores 55.5\%), $82.3\%$ within $\pm 1$
+decade, and $44.8\%$ on the FMA dataset~\cite{fma_dataset} (3 classes, chance 33\%),
+which it never saw in training. Augmentation makes it robust to pitch: shifting
+test clips by $+2$ semitones moves the predicted year by $-0.1$ years on
+average, against $-1.8$ years without augmentation.
+
+We also train a second era classifier without augmentation (56.2\%), which is
+used only in Module~2 to select DPO training pairs. All era results reported
+in this paper come from the augmented classifier, so they are measured by a
+judge that the trained models never optimized against.
