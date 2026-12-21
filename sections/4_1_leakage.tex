@@ -86,10 +86,10 @@ predicted year by $-0.1$ years ($-1.8$ without augmentation), and speeding them
 up by 10\% moves it by $+0.5$ years ($-1.4$ without augmentation), so
 augmentation removes the pitch shortcut and reduces the tempo shortcut.
 
-We also train a second era classifier without augmentation (56.2\% over 3
+We also train a second era classifier without augmentation, ft (56.2\% over 3
 seeds; the deployed seed scores 56.5\%), which is used only for selection: to
 choose DPO training pairs in Module~2 and to score candidates in the
 best-of-$N$ picker (\secref{subsec:best_of_n}). All era results reported in
-this paper come from the augmented classifier, which was never used for
+this paper come from the augmented classifier (ft2), which was never used for
 training or for picking candidates. It was used on D3 to choose between DPO
 variants, which is why D4--D6 were built afterwards as fresh test sets.

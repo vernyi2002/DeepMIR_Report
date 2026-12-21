@@ -1,4 +1,52 @@
 % ===== Owner: P3 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
-\subsection{Existing Metrics vs.\ Ours}\label{subsec:existing_metrics}
+% ===== Owner: P3 =====
+
+\subsection{Comparison with Existing Metrics}\label{subsec:ext_metrics}
+
+We compare our era model with three common metrics: Audiobox Aesthetics
+production quality (PQ)~\cite{audiobox}, LAION-CLAP~\cite{clap}, and
+FAD~\cite{fad}. For CLAP, we report two scores: a zero-shot era estimate
+from decade prompts, and the similarity to the text prompt. FAD is computed
+on CLAP embeddings against real 2010s songs. Results are in
+\tabref{tab:ext_metrics}.
+
+\begin{table}[!ht]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Metric} & \textbf{Era AUC} & \textbf{M1 vs M0} & \textbf{H0 vs M0} & \textbf{IT2 vs H2}\\
+        \midrule
+        Era, ft2 (ours), yr         & 0.75 & $-5.1$  & $-0.7$  & $+1.5$\\
+        CLAP zero-shot era, yr      & 0.63 & $-13.8$ & $-2.2$  & $+0.3$\\
+        Audiobox PQ                 & 0.56 & $-0.35$ & $-0.21$ & $+0.02$\\
+        CLAP text match             & --   & $-0.10$ & $-0.03$ & $+0.00$\\
+        FAD to 2010s ($\downarrow$) & --   & $0.97\to0.65$ & $0.97\to0.88$ & $0.71\to0.72$\\
+        \bottomrule
+    \end{tabular}
+    \caption{Existing metrics and our era model on clean D3 (20 songs).
+    Era AUC measures how well each metric separates real pre-2000 from real
+    2010s FMA songs (0.5 = chance). The other columns give the change from
+    the second method to the first.}
+    \label{tab:ext_metrics}
+\end{table}
+
+All existing metrics rate M1 below M0, but PQ also drops for H0, which
+never hears $B$. Part of the drop therefore comes from repainting itself.
+FAD to 2010s improves for M1 only because $A$ moves toward $B$, as its FAD
+to pre-2000 songs decreases by the same amount. None of these metrics can
+separate the chords taken from $B$, which we want, from the era of $B$,
+which we do not.
+
+The existing metrics also miss the effect of training. IT2 and H2 receive
+the same PQ, CLAP text match and FAD, while our era model places IT2
+1.5--1.8 years later than H2 on every test set (\tabref{tab:main}).
+Listeners also rated IT2 as more modern (\secref{subsec:listening}).
+
+We also check our production RRI against Fx-Encoder++~\cite{fxencoder}, an
+existing model of mixing and audio effects. An RRI computed on its
+embeddings correlates with our production RRI ($\rho=0.33$), so our
+measure does reflect production copying. Fx-Encoder++ only covers
+production, not harmony, and cannot replace RRI.

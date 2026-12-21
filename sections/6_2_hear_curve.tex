@@ -2,4 +2,35 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 \subsection{How Much of B to Hear}\label{subsec:hear_curve}
-% Hear curve
+
+To find out how many bars of $B$ the model should hear during the repaint, we ran
+the repaint while letting the model hear only $n$ bars of $B$ next to the
+repainted section ($n=0,1,2,4$, or all of $B$, which is M1), with the rest of
+$B$ muted. We used the D3 development set (20 songs, 5 seeds each) and compared
+every setting with the text-only baseline $A_0$.
+
+Figure~\ref{fig:hear_rri} shows composition RRI (key, chroma and chord
+progression) and production RRI. Both rise quickly over the first 2 bars:
+composition RRI goes from 0.01 to 0.24 and production RRI from $-0.09$ to 0.10.
+Figure~\ref{fig:hear_era} shows the era shift, which grows from 0.7 years older
+than $A_0$ at 0 bars to 3.7 years older at 2 bars.
+
+After 2 bars, composition and production RRI show little or no further gain
+(0.25 and 0.08 with all of $B$), while the era shift keeps growing, to 5.1 years
+older with all of $B$. We therefore let the model hear 2 bars of $B$ and keep
+the other bars muted (H2).
+
+% trim removes the empty margin above and below each plot
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[alt={Line plot of RRI against the number of bars of B the model hears (0, 1, 2, 4, all). Composition RRI rises from about 0.01 to 0.24 at 2 bars and stays near 0.25 after that; production RRI rises from about -0.09 to 0.10 at 2 bars and stays near 0.08 to 0.09.},trim=0 10bp 0 13bp,clip,width=0.9\linewidth]{figures/hear_m3_rri.png}
+  \caption{Composition RRI (key, chroma, chord progression) and production RRI by how many bars of $B$ the model hears (all = the whole chorus, 8 bars for most songs). 0 = same distance to $B$ as $A_0$. The dashed line marks 2 bars.}
+  \label{fig:hear_rri}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[alt={Line plot of era shift relative to A0 against the number of bars of B the model hears (0, 1, 2, 4, all). The shift goes from about -0.7 years at 0 bars to -3.7 years at 2 bars and -5.1 years when all of B is heard.},trim=0 10bp 0 13bp,clip,width=0.9\linewidth]{figures/hear_m3_era.png}
+  \caption{Era shift relative to $A_0$ in years, by how many bars of $B$ the model hears (negative = older). The dashed line marks 2 bars.}
+  \label{fig:hear_era}
+\end{figure}
