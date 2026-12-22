@@ -1,7 +1,14 @@
-% ===== Owner: P3 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-
 \subsection{Data}\label{subsec:data}
-% - FMA; Music4All (decade counts, noisy release years)
-% - D3 = development, D4--D6 = test sets
-% - Leakage audit
+\noindent\textbf{Music4All.}
+Music4All~\cite{9145170} is our only source of training data. The era classifier uses 9,028 30\,s
+clips in five decade classes, split by artist, and the DPO LoRA uses a separate pool of 200 pre-2000
+choruses, one per artist. We dropped titles marked as remasters, because the Spotify release year can
+be a reissue date.
+
+\noindent\textbf{FMA.}
+All reference choruses $B$ come from FMA~\cite{fma_dataset}; neither the era classifier nor the LoRAs
+are trained on it, and its 4,407 era-labelled previews serve only as an unseen test set for the era
+classifier. D3 (24 songs) is the development set, used to choose H2, the DPO variants and the picker
+score; D4--D6 (19, 19 and 17 songs) are test sets chosen by a rule fixed before any result, which
+excludes artists from earlier sets and from Music4All. Each set mixes cross-era songs ($B$ from
+1976--1999) with same-era controls ($B$ from 2008--2016).
