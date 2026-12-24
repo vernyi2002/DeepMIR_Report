@@ -2,3 +2,28 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 % Era/decade classification and MERT
+\noindent\textbf{Era recognition from audio.}
+Bertin-Mahieux et al.~\cite{bertin_msd_2011} introduced release-year
+prediction as a benchmark task of the Million Song Dataset, and He et
+al.~\cite{he_era_2024} classify songs into decades with supervised contrastive
+learning, adding the artist as a second input. Corpus studies show why audio
+alone carries this information: over five decades of Western popular music,
+Serr\`a et al.~\cite{serra_evolution_2012} measured rising loudness and a
+narrowing timbral palette, and Mauch et al.~\cite{mauch_evolution_2015} found
+changes in harmony as well as timbre, such as a steady decline of
+dominant-seventh chords. Because era is carried by both production and
+composition, an era classifier alone cannot tell which of the two a generated
+section took from its reference; we therefore pair it with RRI computed
+separately on harmony and production features
+(\secref{subsec:measuring_leakage}). Our classifier builds on
+MERT~\cite{li_mert_2024}, a self-supervised music model that performs well
+on 14 music-understanding tasks, and is trained with
+LP-FT~\cite{kumar2022finetuningdistortpretrainedfeatures}, which fits a linear
+head on frozen features before fine-tuning so that the pretrained features are
+distorted less and transfer better to shifted data. Following the artist
+filter of Flexer~\cite{flexer_artist_2007}, we split the training data by
+artist, since songs by one artist share production cues that inflate test
+accuracy. The works above recognize the era of real recordings; we use the
+classifier to measure generated audio, which may imitate the sound of an era
+without its music, so we check it on an unseen dataset and on pitch- and
+tempo-shifted inputs before applying it.

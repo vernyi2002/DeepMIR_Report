@@ -2,4 +2,88 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 \subsection{Main Results}\label{subsec:main_results}
-% Main table (D3--D6)
+% Numbers: outputs/final/final_table.md (scripts/final_table.py). D3 rows go in appendix B.
+\tabref{tab:main} shows all methods on the three test sets. Settings were
+chosen on D3, where M1, H2, IT2 and the picker rank in the same order of era
+shift as on D4--D6 (\tabref{tab:d3}, Appendix~\ref{sec:seed_tables}).
+
+\begin{table*}[t]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}llcccccccc@{}}
+        \toprule
+        & & \multicolumn{3}{c}{\textbf{Leakage}} & \multicolumn{3}{c}{\textbf{Join}} & & \\
+        \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+        \textbf{Set} & \textbf{Method} & \textbf{Era (yr)} & \textbf{Chord RRI}~$\uparrow$ & \textbf{Prod.\ RRI}~$\downarrow$
+          & \textbf{Jump $z$}~$\downarrow$ & \textbf{v3}~$\uparrow$ & \textbf{Beat ok}~$\uparrow$
+          & \textbf{PQ}~$\uparrow$ & \textbf{CLAP}~$\uparrow$\\
+        \midrule
+        D4 & M0 (text only)       &  0.00 &  0.00 &  0.00 & 2.11 &  0.17 & 0.18 & 8.29 & 0.471\\
+        (19) & M1 (plain repaint) & $-7.66$ & 0.15 & $-0.01$ & 0.95 & $-0.02$ & 0.62 & 7.85 & 0.338\\
+           & H2                   & $-4.68$ & 0.15 &  0.08 & 0.65 & $-0.21$ & 0.59 & 7.97 & 0.374\\
+           & IT2 (ours)           & $-2.88$ & 0.18 &  0.07 & 0.65 & $-0.11$ & 0.57 & 8.00 & 0.373\\
+           & M1 + picker          & $-2.29$ & 0.18 & $-0.01$ & 0.90 & $-0.02$ & 0.42 & 7.94 & 0.367\\
+        \midrule
+        D5 & M0 (text only)       &  0.00 &  0.00 &  0.00 & 2.05 & $-0.13$ & 0.24 & 8.28 & 0.476\\
+        (19) & M1 (plain repaint) & $-5.26$ & 0.08 &  0.17 & 0.71 & $-0.18$ & 0.52 & 7.78 & 0.373\\
+           & H2                   & $-4.08$ & 0.12 &  0.18 & 0.51 & $-0.07$ & 0.57 & 7.84 & 0.389\\
+           & IT2 (ours)           & $-2.25$ & 0.12 &  0.16 & 0.46 &  0.00 & 0.62 & 7.88 & 0.392\\
+           & M1 + picker          & $-2.25$ & 0.13 &  0.11 & 0.70 & $-0.12$ & 0.58 & 7.85 & 0.382\\
+           & Option B             & $-1.81$ & $-0.22$ & 0.08 & 3.21 & $-0.10$ & 0.42 & 8.10 & 0.413\\
+        \midrule
+        D6 & M0 (text only)       &  0.00 &  0.00 &  0.00 & 1.98 & $-0.20$ & 0.14 & 8.26 & 0.474\\
+        (17) & M1 (plain repaint) & $-3.17$ & 0.16 &  0.07 & 0.55 & $-0.25$ & 0.47 & 7.80 & 0.367\\
+           & H2                   & $-2.28$ & 0.15 &  0.08 & 0.34 & $-0.33$ & 0.53 & 7.87 & 0.395\\
+           & IT2 (ours)           & $-0.75$ & 0.14 &  0.09 & 0.36 & $-0.22$ & 0.52 & 7.91 & 0.398\\
+           & M1 + picker          & $-0.71$ & 0.16 &  0.07 & 0.64 & $-0.29$ & 0.35 & 7.88 & 0.390\\
+        \bottomrule
+    \end{tabular}
+    \caption{Main results on the test sets (number of songs in brackets), mean over songs of the
+    5-seed mean. Era: predicted year of $A$ minus that of M0 (ft2 classifier; 0 is best,
+    negative = older). Chord and production RRI are relative to M0, so M0 is 0 by definition.
+    M0 is $A_0$ spliced next to $B$, so its join is a hard cut. M1 + picker keeps one of five M1
+    takes (\secref{subsec:best_of_n}). Option B was run on D3 and D5 only.}
+    \label{tab:main}
+\end{table*}
+
+\noindent\textbf{Repainting leaks era.} The plain repaint M1 keeps $B$'s chords
+(chord RRI 0.08--0.16) and joins much more smoothly than the splice M0 (jump $z$
+0.55--0.95 vs.\ about 2), but its $A$ sounds 3.2--7.7 years older than M0.
+
+\noindent\textbf{Hearing only 2 bars of $B$ reduces the leak.} H2 reduces the
+era shift to 2.3--4.7 years while keeping as much of $B$'s chords as M1
+(chord RRI 0.12--0.15 vs.\ 0.08--0.16) and an even smoother join (jump $z$
+0.34--0.65), in line with the hear curve on D3 (\secref{subsec:hear_curve}).
+The gain over M1 is clear on D4 (3.0 years, later for 18/19 songs,
+$p<0.001$), smaller on D5 (1.2 years, $p=0.049$) and not significant on D6
+(0.9 years, $p=0.23$).
+
+\noindent\textbf{Training moves IT2 later on every set.} IT2 is 1.8, 1.8 and
+1.5 years later than H2 on D4, D5 and D6 (paired Wilcoxon $p<0.001$ on each
+set; later for 19/19, 18/19 and 17/17 songs; $+1.6$ years and 24/24 songs on
+D3). Chord RRI, jump $z$, PQ and CLAP prompt match stay within 0.05 of H2, so
+the gain does not come at the cost of harmony, join or audio quality. IT2 is
+still 0.8--2.9 years older than M0, so the leak is reduced, not removed.
+Production RRI barely changes (0.07--0.16 vs.\ 0.08--0.18), which suggests
+that the era model responds to a difference that our five hand-made production
+features do not capture (\secref{sec:discussion_limitations}).
+
+\noindent\textbf{The picker reaches a similar era at five times the cost.}
+Best-of-5 on M1 is as modern as IT2 (within 0.6 years on each set) with equal
+or higher chord RRI and lower production RRI, but it needs five generations per
+song and keeps M1's rougher joins (jump $z$ 0.64--0.90 vs.\ 0.36--0.65).
+\secref{subsec:it2_vs_picker} compares the two in detail.
+
+\noindent\textbf{Option B stops using $B$.} Option B looks modern ($-1.8$ years
+on D5), but its chord RRI is negative ($-0.22$) and its join jump is 3.2, worse
+than the splice M0: it ignores $B$ rather than following it
+(\secref{subsec:option_b_failure}).
+
+\noindent\textbf{Quality and prompt.} Every repaint that follows $B$ scores
+about 0.3--0.5 lower in PQ and 0.08--0.13 lower in CLAP prompt match than M0,
+including H2 and IT2; Option B, which ignores $B$, loses less (0.18 and 0.06).
+\secref{subsec:ext_metrics} shows that part of this drop comes from repainting
+itself. The v3 join score is slightly higher for IT2 than for H2 on all three
+sets, but the differences between methods are small, and the beat check does
+not rank the methods consistently.

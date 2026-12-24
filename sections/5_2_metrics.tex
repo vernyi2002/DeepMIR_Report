@@ -3,5 +3,40 @@
 % Alex (P1) supplies the v3 join score and beat check description
 
 \subsection{Metrics}\label{subsec:metrics}
-% Era years (ft2), chord-progression RRI, production RRI, seam_z, PQ,
-% CLAP text match, Fx-Encoder, v3 join score, beat check
+Every metric is computed per generated take and averaged first over the five
+seeds of a song and then over songs, so the song is the unit of analysis in
+all tests. Because the denominator of \eqref{eq:rri} is fixed for each song,
+the seed mean of per-take RRI equals RRI computed from seed-mean distances.
+Leakage is measured on $A$, the song with the chorus $B$ cut out, relative to
+the text-only baseline M0 of the same song; join, quality and prompt metrics
+are absolute values, for which M0 serves as a reference row.
+
+\noindent\textbf{Leakage.} We report the era shift (ft2, years relative to
+M0; 0 is best and negative means older), chord-progression RRI (higher means
+more of $B$'s chord sequence is kept) and production RRI (0 or below means
+none of $B$'s mixing sound is copied), as defined in
+\secref{subsec:measuring_leakage}. To compare a method with H2, we apply a
+two-sided paired Wilcoxon signed-rank test over songs to the per-song era
+shift and report the number of songs for which the method is later.
+
+\noindent\textbf{Join.} The join jump $z$ measures how abruptly the timbre
+changes where $B$ meets the generated audio. On a 0.5\,s grid over the whole
+song, we compute the Euclidean distance between the mean MFCCs 2--20 of the
+1\,s before and the 1\,s after each grid point, and express the distance at
+each seam as a $z$-score against the same song's distances more than 1.5\,s
+from either seam. We report the mean over the chorus start and end (lower is
+better; 0 means the seam is as smooth as the rest of the song). We also report
+the Module~1 join score v3 (higher is more natural) and the share of seams that
+pass its beat check (\secref{subsec:seam_critic}).
+% NOTE(P3): Alex, please confirm the v3 / beat-check wording, or point to the line in 4.4 that defines them.
+
+\noindent\textbf{Quality and prompt.} Production quality (PQ) is the
+production-quality score of Audiobox Aesthetics~\cite{audiobox_aesthetics}
+(1--10). Prompt match is the cosine similarity between the LAION-CLAP
+embedding~\cite{clap} of $A$ (music checkpoint
+\texttt{music\_audioset\_epoch\_15\_esc\_90.14}, HTSAT-base; mean over 10\,s
+windows) and that of the text tags in its prompt. Neither metric sees $B$, so
+both check that reducing the leak costs neither audio quality nor prompt
+adherence. \secref{subsec:ext_metrics} also uses CLAP zero-shot era,
+FAD~\cite{fad} and Fx-Encoder++~\cite{fxencoder} to compare our measures with
+existing ones.

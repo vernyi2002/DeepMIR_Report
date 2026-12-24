@@ -1,4 +1,44 @@
 % ===== Owner: P3 =====
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
+% Numbers: work/m3_d3/era_time_ft2_report.json and era_time_ft2_clean.json (scripts/module3/m3_era_time.py
+% with M3_ERA=ft2, then scripts/module3/m3_era_time_fig.py); figure: outputs/plot/report/era_time_ft2.png
 
 \subsection{Era over Time Within a Song}\label{subsec:era_over_time}
+The era shift in \tabref{tab:main} and \secref{subsec:hear_curve} is one number
+for the whole of $A$, so it cannot show where in the song the leak appears. To
+locate it, we slid a 10\,s window with a 2\,s hop over each generated song,
+kept the windows that end before $B$ starts, and predicted a year for each
+window with ft2. The mean window year over $A$ agrees with the 30\,s prediction
+for the same $A$ ($r=0.91$). We used clean D3 (20 songs, 5 seeds each),
+averaged the seeds of each song first, and expressed every window year
+relative to the song's mean $A_0$ prediction. Because $A_0$ itself sounds
+about one year older at the earliest positions than later
+(Figure~\ref{fig:era_time}), we compare each method with $A_0$ in the same
+bars, which removes position effects that the text-only generation shares.
+
+Figure~\ref{fig:era_time} shows that M1, H2 and IT2 sound older than $A_0$
+throughout the sections before $B$ and drop further from about six bars before
+$B$. Relative to $A_0$, M1 is 2.1 years older in the first 4 bars of the song
+and 3.6 years older in the last 4 bars before $B$ (older near $B$ for 16 of 20
+songs; paired Wilcoxon $p=0.012$). H2 goes from 1.1 to 2.4 years ($p=0.007$)
+and IT2 from 0.4 to 1.5 years ($p=0.004$). The drop is largest for the 8
+cross-era songs, whose $B$ is predicted 16 years older than $A_0$: there M1
+goes from 2.3 to 5.3 years older, in all 8 songs ($p=0.008$).
+
+The leak is therefore not spread evenly over $A$ but concentrates in the bars
+that lead into $B$, which is consistent with the heard context having more
+influence on the audio generated next to it. Compared with M1, IT2 removes
+more of the shift near $B$ (2.2 years) than at the start of the song
+(1.6 years), but its last bars before $B$ are still 1.0 year older than its
+first bars.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[alt={Line plot of predicted year relative to A0 against bars before chorus B starts, for A0, M1, H2 and it2. M1, H2 and it2 lie below A0 throughout and drop further in the last six bars before B; M1 drops the most, to about -4.4 years, and it2 the least, to about -1.4 years.},width=0.9\linewidth]{figures/era_time_ft2.png}
+  \caption{Predicted year (ft2) of 10\,s windows before $B$, relative to each
+  song's mean $A_0$ prediction (negative = older), by window centre in bars
+  before $B$ (clean D3, 20 songs; seeds averaged per song; lines show the mean
+  and shading $\pm$1 s.e.m.\ over songs). Only positions covered by at least
+  15 songs are shown. it2 = IT2.}
+  \label{fig:era_time}
+\end{figure}

@@ -2,3 +2,27 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 % Music evaluation metrics (FAD, CLAP, Audiobox Aesthetics, Fx-Encoder)
+\noindent\textbf{Metrics for generated music.}
+Objective metrics for music generation compare the output with a set of real
+recordings, with a text prompt, or with no reference at all.
+FAD~\cite{fad} measures the Fr\'echet distance between Gaussians fitted to the
+embeddings of generated and reference audio; Gui et al.~\cite{gui_fad_2024}
+showed that the score depends on the embedding model, the reference set and
+the sample size, and proposed a per-song variant to flag outlier samples.
+CLAP~\cite{clap} embeds audio and text in a joint space, so its audio--text
+similarity measures prompt adherence and decade prompts give a zero-shot era
+classifier. Audiobox Aesthetics~\cite{audiobox_aesthetics} needs no reference
+and predicts four scores per clip, including production quality. Two metrics
+are closer to our setting. Accompaniment prompt
+adherence~\cite{grachten_apa_2025} asks whether a generated stem fits the audio
+it was conditioned on, by comparing the pair with matched and mismatched pairs
+in CLAP space, and Fx-Encoder++~\cite{fxencoder} learns representations of
+audio effects, which describe the production of a mixture rather than its
+musical content. Each of these metrics gives one score per clip or per set for
+one property. None of them is designed to separate the attributes of an audio
+reference that a generation should keep, such as its harmony, from those it
+should not, such as an old mixing sound, so a worse score can show that a
+repaint changed without showing what it copied. RRI measures the pull of the
+reference separately for harmony and production, relative to a text-only
+baseline, and the era classifier expresses the remaining leak in years;
+\secref{subsec:ext_metrics} compares both with the metrics above.

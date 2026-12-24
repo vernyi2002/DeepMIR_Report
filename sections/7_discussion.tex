@@ -1,9 +1,81 @@
 % ===== Owner: P3 =====
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
+% Numbers: swap test = work/m3_d3/report_numbers_ft2_clean.json ("S"; 19 songs in tests_S_ft2_clean.csv);
+% seeds = Table B2 (work/m2*/rerank.csv); picker ft vs ft2 gain = work/m2/rerank.json (pools.M1.gain).
 
 \section{Discussion and Limitations}\label{sec:discussion_limitations}
-% - Leakage comes from B's audio, not the text prompt.
-% - The seed controls how much the model listens to B.
-% - Metrics and listeners disagree.
-% - The era model may be mostly hearing recording quality.
-% - Few listeners; D3 was used for model selection.
+
+\noindent\textbf{The leak comes from the audio context.} The text prompt
+gives every method $B$'s key and tempo, and RRI and the era shift are measured
+against $A_0$ generated from the same prompt, so both isolate what the heard
+audio adds. When the repaint hears no bars of $B$ (H0), $A$ keeps none of
+$B$'s harmony (composition RRI 0.01), and each added bar raises harmony and
+era leakage together (\secref{subsec:hear_curve}). In a control run on clean
+D3, we replaced $B$ with the chorus of a song from the other era while keeping
+the prompt unchanged; the change in $A$'s predicted year followed the change
+in the heard chorus's year (Spearman $\rho=0.76$, $p<0.001$; 19 songs,
+3 seeds). Within a song, the leak is strongest in the bars just before $B$
+(\secref{subsec:era_over_time}). These results place the leak in how the model
+uses the audio context, which is what our fixes act on: H2 limits what the
+model hears, IT2 changes how it uses what it hears, and the picker chooses
+among takes.
+
+\noindent\textbf{The seed sets how strongly the model follows $B$.} Each seed
+is shared across songs and methods, so its effect can be compared across songs
+(\tabref{tab:seeds}). Seed 2030 gives the oldest M1, H2 and IT2 takes on all
+four sets, and seed 2040 the most modern or tied for most modern. Without $B$
+(M0), the set means of the five seeds differ by only 0.6--1.7 years; with $B$
+(M1), they differ by 5.9--12.1 years. On D4--D6, the most modern seed also
+keeps the fewest of $B$'s chords (M1 chord RRI $-0.40$ to 0.07, against
+0.13--0.18 for the picker), so it appears to follow $B$ less overall rather
+than to avoid only $B$'s era. The seed is therefore a larger source of
+variation than training (1.5--1.8 years), and the picker exploits this
+variation song by song; always using the most modern seed would not work,
+because it also gives up harmony. IT2 narrows the spread between seeds
+(3.0--6.1 years) but does not remove it. We tested only five seeds and have
+not identified the cause.
+
+\noindent\textbf{What the era classifier hears.} ft2 separates real pre-2000
+from real 2010s FMA songs much better than PQ does (AUC 0.75 vs.\ 0.56;
+\tabref{tab:ext_metrics}), so it is not a generic quality score, and in the
+blind listening test, listeners heard IT2 as more modern than M1 in 46 of 64
+trials (\secref{subsec:listening_results}), in the same direction as ft2.
+Those trials, however, used pairs chosen for large ft2 gaps, and we cannot say
+which cues ft2 relies on. Part of its signal may be recording quality rather
+than musical style: H0, which hears none of $B$, is still 0.7 years older
+than $A_0$ and 0.21 lower in PQ, so repainting alone makes $A$ sound slightly
+older; and IT2 is 1.5--1.8 years later than H2 while production RRI barely
+changes (\secref{subsec:main_results}). An era shift in this paper therefore
+means that $A$ moves toward how pre-2000 recordings sound to a MERT model
+trained on Music4All; it is not evidence that a verse adopts the arrangement
+or songwriting of an earlier decade.
+
+\noindent\textbf{Our production target conflicts with a natural-sounding
+join.} We ask that no part of $A$ copy $B$'s mixing sound (production RRI at
+or below 0). In a post hoc analysis of the Module~1 listening test (four team
+members, not blind), however, the take that listeners chose as the more
+natural join had the tone balance closer to $B$'s in 82 of 118 choices
+(\secref{subsec:seam_critic_results}), and \secref{subsec:era_over_time} shows
+that the leak concentrates in the bars next to $B$, where the join is heard.
+A single target for all of $A$ may therefore be too strict. Letting $A$
+approach $B$'s sound near the join while staying modern elsewhere might
+satisfy both, but we have not tested this.
+% NOTE(P3): Alex / P2, the 82/118 tone-balance result: which subsection reports it (6.6 or 6.7)? Fix the \secref above if needed.
+
+\noindent\textbf{Limitations.} The analyses in \secref{subsec:hear_curve},
+\secref{subsec:era_over_time} and \secref{subsec:ext_metrics} use only clean
+D3 (20 songs, 8 cross-era), the development set on which H2 and the picker
+score were chosen, and have not been repeated on D4--D6. The test sets are
+small (17--19 songs, 12--14 cross-era), so each per-set test rests on few
+songs. ft2 is not fully independent of the selection model ft: both share
+backbone, training data and recipe and differ only in augmentation, and on D3
+the picker gains 4.3 years under ft but only 3.3 years under ft2, so part of
+its gain may reflect biases the two classifiers share. The era labels are
+Spotify release years, which can be reissue dates (we removed only titles
+marked as remasters), grouped into five coarse classes, and absolute predicted
+years are not calibrated across sources: on clean D3, even choruses released
+in 2008--2016 are predicted 5.8 years older than $A_0$, which is why we report
+only shifts relative to $A_0$. Both datasets consist mainly of Western popular
+music, and all generations come from one model, ACE-Step~\cite{ace_step}, so
+whether other generators leak in the same way is untested. Finally, both
+listening tests had four listeners, all team members.

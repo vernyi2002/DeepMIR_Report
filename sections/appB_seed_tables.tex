@@ -1,4 +1,120 @@
 % ===== Owner: P3 =====
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
+% Numbers: Table B1 = outputs/final/final_table.md (D3 rows); Table B2 = per-seed mean of shift_ft2 over songs in
+% work/m2{,_d4,_d5,_d6}/rerank.csv (cand1..cand5 = seeds 2010..2050; set means reproduce final_table);
+% Table B3 = shift_ft2 in work/m2{,_d4,_d5,_d6}/cost.csv (scripts/module2/m2_cost.py).
 
 \section{Per-set and seed tables}\label{sec:seed_tables}
+
+\noindent\textbf{Development set.} \tabref{tab:d3} gives the D3 rows of
+\tabref{tab:main}. On D3, M1, H2, IT2 and the picker rank in the same order of
+era shift as on the test sets, and IT2 is 1.6 years later than H2 for all
+24 songs ($p<0.001$). Two results differ from D4--D6: H2's join is not smoother
+than M1's (jump $z$ 0.82 vs.\ 0.78), and the picker keeps far more of $B$'s
+chords than any other method (chord RRI 0.28), which may reflect that its score
+was fixed on this set.
+
+\begin{table*}[t]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lcccccccc@{}}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{Leakage}} & \multicolumn{3}{c}{\textbf{Join}} & & \\
+        \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+        \textbf{Method} & \textbf{Era (yr)} & \textbf{Chord RRI}~$\uparrow$ & \textbf{Prod.\ RRI}~$\downarrow$
+          & \textbf{Jump $z$}~$\downarrow$ & \textbf{v3}~$\uparrow$ & \textbf{Beat ok}~$\uparrow$
+          & \textbf{PQ}~$\uparrow$ & \textbf{CLAP}~$\uparrow$\\
+        \midrule
+        M0 (text only)     &  0.00   &  0.00   &  0.00   & 1.95 & $-0.27$ & 0.14 & 8.24 & 0.475\\
+        M1 (plain repaint) & $-5.20$ &  0.17   &  0.08   & 0.78 & $-0.25$ & 0.51 & 7.84 & 0.376\\
+        H2                 & $-3.96$ &  0.15   &  0.09   & 0.82 & $-0.41$ & 0.44 & 7.92 & 0.390\\
+        IT2 (ours)         & $-2.36$ &  0.14   &  0.06   & 0.76 & $-0.37$ & 0.51 & 7.95 & 0.392\\
+        M1 + picker        & $-1.86$ &  0.28   & $-0.01$ & 0.75 & $-0.20$ & 0.58 & 7.95 & 0.409\\
+        Option B           & $-1.98$ & $-0.16$ & $-0.07$ & 3.41 & $-0.27$ & 0.32 & 8.03 & 0.401\\
+        \bottomrule
+    \end{tabular}
+    \caption{Results on the development set D3 (24 songs), same columns and
+    averaging as \tabref{tab:main}. H2, the DPO variants and the picker score
+    were chosen on this set.}
+    \label{tab:d3}
+\end{table*}
+
+\noindent\textbf{Seeds.} All methods use the same five seeds (2010--2050), so
+take $c$ of every method and every song shares one seed. \tabref{tab:seeds}
+gives the era shift of each seed, averaged over songs. Seed 2030 is the oldest
+for M1, H2 and IT2 on every set, and seed 2040 the most modern or tied for
+most modern; without $B$ (M0), the seeds differ far less
+(\secref{sec:discussion_limitations}). \tabref{tab:best_of_k} shows what
+choosing among seeds gains: the best of $k$ takes by the picker score
+(\secref{subsec:best_of_n}), averaged over all $\binom{5}{k}$ subsets of the
+five seeds, so that no single lucky subset decides the result. One IT2 take is
+within 0.6 years of M1's best of five on every set, and IT2's best of two is
+more modern than M1's best of five on every set.
+
+\begin{table}[t]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}llrrrrrr@{}}
+        \toprule
+        \textbf{Set} & \textbf{Method} & \textbf{2010} & \textbf{2020} & \textbf{2030} & \textbf{2040} & \textbf{2050} & \textbf{Mean}\\
+        \midrule
+        D3 & M0  & $-0.16$ &  0.73   & $-0.95$  &  0.26   &  0.13   &  0.00\\
+           & M1  & $-4.80$ & $-4.52$ & $-9.73$  & $-1.89$ & $-5.04$ & $-5.20$\\
+           & H2  & $-3.93$ & $-3.41$ & $-7.73$  & $-1.09$ & $-3.65$ & $-3.96$\\
+           & IT2 & $-2.29$ & $-2.13$ & $-4.99$  & $-0.20$ & $-2.20$ & $-2.36$\\
+        \midrule
+        D4 & M0  &  0.08   &  0.40   & $-0.18$  & $-0.15$ & $-0.15$ &  0.00\\
+           & M1  & $-5.41$ & $-8.80$ & $-14.71$ & $-2.62$ & $-6.76$ & $-7.66$\\
+           & H2  & $-4.54$ & $-5.83$ & $-8.30$  & $-0.42$ & $-4.28$ & $-4.68$\\
+           & IT2 & $-2.41$ & $-3.65$ & $-5.98$  &  0.09   & $-2.42$ & $-2.88$\\
+        \midrule
+        D5 & M0  & $-0.05$ &  0.36   & $-0.60$  &  0.17   &  0.12   &  0.00\\
+           & M1  & $-4.61$ & $-6.90$ & $-9.80$  & $-1.89$ & $-3.08$ & $-5.26$\\
+           & H2  & $-2.76$ & $-4.30$ & $-10.02$ & $-0.56$ & $-2.75$ & $-4.08$\\
+           & IT2 & $-1.27$ & $-2.37$ & $-6.37$  & $-0.50$ & $-0.73$ & $-2.25$\\
+        \midrule
+        D6 & M0  & $-0.09$ &  0.51   & $-0.63$  &  0.11   &  0.09   &  0.00\\
+           & M1  & $-2.73$ & $-2.63$ & $-6.42$  & $-0.57$ & $-3.49$ & $-3.17$\\
+           & H2  & $-1.54$ & $-1.17$ & $-4.57$  & $-0.27$ & $-3.86$ & $-2.28$\\
+           & IT2 &  0.20   & $-0.19$ & $-2.82$  &  0.20   & $-1.15$ & $-0.75$\\
+        \bottomrule
+    \end{tabular}
+    \caption{Era shift (ft2, years relative to M0; negative = older) of each
+    seed, averaged over the songs of each set. M0 is measured against its own
+    seed mean, so its row shows the spread between seeds without $B$.}
+    \label{tab:seeds}
+\end{table}
+
+\begin{table}[t]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}llrrrrr@{}}
+        \toprule
+        \textbf{Set} & \textbf{Method} & $k=1$ & $k=2$ & $k=3$ & $k=4$ & $k=5$\\
+        \midrule
+        D3 & M1  & $-5.20$ & $-3.34$ & $-2.55$ & $-2.14$ & $-1.86$\\
+           & H2  & $-3.96$ & $-2.43$ & $-1.91$ & $-1.61$ & $-1.38$\\
+           & IT2 & $-2.36$ & $-1.22$ & $-0.76$ & $-0.55$ & $-0.52$\\
+        \midrule
+        D4 & M1  & $-7.66$ & $-5.01$ & $-3.92$ & $-3.11$ & $-2.29$\\
+           & H2  & $-4.68$ & $-3.28$ & $-2.36$ & $-1.72$ & $-1.28$\\
+           & IT2 & $-2.88$ & $-1.64$ & $-1.10$ & $-0.81$ & $-0.62$\\
+        \midrule
+        D5 & M1  & $-5.26$ & $-3.84$ & $-3.10$ & $-2.67$ & $-2.25$\\
+           & H2  & $-4.08$ & $-2.15$ & $-1.60$ & $-1.29$ & $-1.08$\\
+           & IT2 & $-2.25$ & $-1.08$ & $-0.79$ & $-0.64$ & $-0.49$\\
+        \midrule
+        D6 & M1  & $-3.17$ & $-1.94$ & $-1.40$ & $-1.01$ & $-0.71$\\
+           & H2  & $-2.28$ & $-1.35$ & $-0.90$ & $-0.66$ & $-0.53$\\
+           & IT2 & $-0.75$ & $-0.26$ & $-0.05$ &  0.14   &  0.40\\
+        \bottomrule
+    \end{tabular}
+    \caption{Era shift (ft2, years relative to M0) of the best of $k$ takes,
+    chosen by the picker score, averaged over all subsets of $k$ of the five
+    seeds. $k=1$ is the plain seed mean (\tabref{tab:main}); $k=5$ for M1 is
+    M1 + picker.}
+    \label{tab:best_of_k}
+\end{table}

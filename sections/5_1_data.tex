@@ -1,14 +1,38 @@
 \subsection{Data}\label{subsec:data}
 \noindent\textbf{Music4All.}
-Music4All~\cite{9145170} is our only source of training data. The era classifier uses 9,028 30\,s
-clips in five decade classes, split by artist, and the DPO LoRA uses a separate pool of 200 pre-2000
-choruses, one per artist. We dropped titles marked as remasters, because the Spotify release year can
-be a reissue date.
+Music4All~\cite{9145170} trains our era classifiers and all LoRAs. The era classifier uses 9,028 30\,s
+clips in five decade classes, split by artist; we dropped titles marked as remasters, because the
+Spotify release year can be a reissue date. The DPO LoRA uses a separate pool of 200 pre-2000 clips,
+one per artist (\secref{subsec:dpo_lora}).
 
 \noindent\textbf{FMA.}
-All reference choruses $B$ come from FMA~\cite{fma_dataset}; neither the era classifier nor the LoRAs
-are trained on it, and its 4,407 era-labelled previews serve only as an unseen test set for the era
-classifier. D3 (24 songs) is the development set, used to choose H2, the DPO variants and the picker
-score; D4--D6 (19, 19 and 17 songs) are test sets chosen by a rule fixed before any result, which
-excludes artists from earlier sets and from Music4All. Each set mixes cross-era songs ($B$ from
-1976--1999) with same-era controls ($B$ from 2008--2016).
+All reference choruses $B$ come from FMA~\cite{fma_dataset}, which neither the era classifiers nor the
+LoRAs see in training; its era-labelled previews serve as an unseen test set for the era classifier
+and as the pool for our test songs. For the 75 test songs added after our pilot study, we cut 8 bars
+from the first chorus labelled by All-In-One~\cite{allinone}, starting on a downbeat, separated the
+vocals with Hybrid Transformer Demucs (v4)~\cite{htdemucs} and transcribed the chorus lyrics with
+Whisper~\cite{whisper}, with no manual edits; for 7 of the 75 songs All-In-One found no usable chorus,
+and we used the section nearest the middle of the song instead. \tabref{tab:sets} lists the four song
+sets\footnote{We keep our internal set names; no sets D1 or D2 appear in this paper.}: D3 is the
+development set, and D4--D6 are test sets whose songs follow a rule fixed before any result, which
+excludes artists from earlier sets and from Music4All.
+
+\begin{table}[t]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\centering\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.65\linewidth}@{}}
+        \toprule
+        \textbf{Set} & \textbf{Songs} (cross / same) & \textbf{Role}\\
+        \midrule
+        D3 & 24 (12 / 12) & Development: choosing H2 and the DPO variants, and fixing the picker score\\
+        D4 & 19 (14 / 5)  & Test set\\
+        D5 & 19 (14 / 5)  & Test set\\
+        D6 & 17 (12 / 5)  & Test set; English threshold relaxed, as too few pre-2000 songs were left\\
+        \bottomrule
+    \end{tabular}
+    \caption{Song sets. Cross-era: $B$ released 1976--1999; same-era: $B$ released 2008--2016 (control).
+    D3 includes the 4 songs of our pilot study. Clean D3 (20 songs: 8 / 12) leaves out 4 songs whose
+    $B$ is not a clearly sung chorus.}
+    \label{tab:sets}
+\end{table}

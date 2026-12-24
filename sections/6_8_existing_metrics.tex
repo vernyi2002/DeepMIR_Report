@@ -5,7 +5,7 @@
 \subsection{Comparison with Existing Metrics}\label{subsec:ext_metrics}
 
 We compare our era model with three common metrics: Audiobox Aesthetics
-production quality (PQ)~\cite{audiobox}, LAION-CLAP~\cite{clap}, and
+production quality (PQ)~\cite{audiobox_aesthetics}, LAION-CLAP~\cite{clap}, and
 FAD~\cite{fad}. For CLAP, we report two scores: a zero-shot era estimate
 from decade prompts, and the similarity to the text prompt. FAD is computed
 on CLAP embeddings against real 2010s songs. Results are in
@@ -43,7 +43,7 @@ which we do not.
 The existing metrics also miss the effect of training. IT2 and H2 receive
 the same PQ, CLAP text match and FAD, while our era model places IT2
 1.5--1.8 years later than H2 on every test set (\tabref{tab:main}).
-Listeners also rated IT2 as more modern (\secref{subsec:listening}).
+Listeners also rated IT2 as more modern (\secref{subsec:listening_results}).
 
 We also check our production RRI against Fx-Encoder++~\cite{fxencoder}, an
 existing model of mixing and audio effects. An RRI computed on its
