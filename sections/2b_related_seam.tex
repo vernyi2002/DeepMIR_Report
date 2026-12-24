@@ -2,3 +2,20 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 % Transition and seam quality
+% Citations: module1_refs.bib (P1), to be merged into references.bib by P4.
+% (\paragraph breaks with ismir.sty, so run-in headings are bold text.)
+\textbf{Transition and seam quality.}
+Seam measures for generated music exist, such as the seam perplexity of
+LoopGen~\cite{marincione2025loopgen}, the smoothness value of
+MuseControlLite~\cite{tsai2025musecontrollite} and audio-language-model
+ratings~\cite{baoueb2026musicflux}. LoopGen's listeners rate how audible its
+seams are, but only to compare systems; neither it nor MuseControlLite reports
+how well its measure agrees with listeners. Listener studies rate transitions
+directly~\cite{hsu2026djustify,tal2025arfm}. In concatenative speech synthesis,
+join distances agreed with listeners only in some
+contexts~\cite{vepa2002objective} and detectors missed many
+discontinuities~\cite{pantazis2007detection}. Closest to us, Huang et
+al.~\cite{huang2018medleys} learn whether two music segments follow each other,
+without a listening test. Our critic differs in two ways: each bad training join
+is matched with a good one built from the same recordings, so recording identity
+alone cannot separate them, and we test its picks with listeners.

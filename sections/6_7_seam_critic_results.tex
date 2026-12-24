@@ -2,3 +2,62 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 \subsection{Seam Critic Results}\label{subsec:seam_critic_results}
+\textbf{Synthetic tests.}
+v3 is better than v1 at faults between two recordings and no longer prefers
+candidates equalized toward $B$ (\tabref{tab:seam_critic}; an ablation is in
+Appendix~\ref{subsec:module1_details}). Like v1, v3 passes only 3 of the 5 gates
+set before the evaluation (it misses some per-kind fault floors and, by 0.003,
+the era-spread limit) and became the default by the pre-set tie rule.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Synthetic test} & \textbf{Gate} & \textbf{v1} & \textbf{v3}\\
+    \midrule
+    Fault AUC, inside one recording & -- & 0.770 & 0.766\\
+    Fault AUC, between recordings & -- & 0.575 & \textbf{0.653}\\
+    Equalized toward $B$ preferred & $\le 0.60$ & 0.76 & \textbf{0.48}\\
+    Era spread, within-recording AUC & $\le 0.05$ & \textbf{0.040} & 0.053\\
+    Gates passed (of 5) & -- & 3 & 3\\
+    \bottomrule
+  \end{tabular}
+  \caption{Synthetic tests of the critics; the gates were fixed before the
+  evaluation. AUCs pool all good and bad joins of a fault kind on the FMA test
+  split (597 clips, artist-disjoint, never trained on) and average over kinds.
+  The equalization test scores each of 256 modern candidates equalized toward
+  and away from $B$'s tone balance, level features held, and reports how often
+  the version toward $B$ scores higher (0.5: no preference).}
+  \label{tab:seam_critic}
+\end{table}
+
+\textbf{Final outputs.}
+On D3--D6 the join score stays below the era threshold set in advance: within
+the five candidates of a song and method, its Spearman correlation with the era
+shift averages 0.05 to 0.16 (threshold $|\rho| < 0.2$; positive means higher
+scores for more modern candidates), although a mean can hide groups of opposite
+sign. IT2's mean join score exceeds H2's on all four sets ($+0.04$ to $+0.11$;
+paired by song, Wilcoxon $p = 0.16$ on D3 and $p \le 0.023$ on D4--D6,
+uncorrected), so the DPO LoRA did not lower it. M1, H2 and IT2, which hear $B$,
+pass the beat check more often (0.44--0.62 against 0.14--0.24 for M0;
+\secref{subsec:main_results}), but M1's mean join score is never significantly
+above M0's, and on D4 it is lower ($p = 0.011$): the beat check, not the join
+score, picks up this difference.
+
+\textbf{Flag, do not filter.}
+On D3, filtering by the beat check before the picker made its choices older by
+0.52 predicted years on average (95\% CI $-0.07$ to $1.36$), past the 0.5-year
+budget set before the run, and the check also flags 30\% of natural cuts in 597
+unedited FMA songs. The critic therefore only flags (10 of the 24 choices on D3).
+
+\textbf{Listeners.}
+The test did not show that the rule's picks join more naturally (39 of 64, 0.61,
+95\% CI $[0.45, 0.77]$, $p = 0.084$; simulated power 0.53 at a true share of
+0.63), so S1 and S2 are exploratory. In a pre-registered exploratory test,
+listeners chose the candidate nearer to $B$ in tone balance in 82 of 118
+questions (0.69, $p = 0.0005$; Appendix~\ref{subsec:module1_details}). From four
+listeners who knew the project's aims this is only an association, but it points
+to a possible tension between a join that sounds natural and a section that keeps
+its own production, as the leakage measures ask
+(\secref{sec:discussion_limitations}).
