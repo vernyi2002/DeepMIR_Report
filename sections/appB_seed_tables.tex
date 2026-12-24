@@ -8,8 +8,7 @@
 
 \noindent\textbf{Development set.} \tabref{tab:d3} gives the D3 rows of
 \tabref{tab:main}. On D3, M1, H2, IT2 and the picker rank in the same order of
-era shift as on the test sets, and IT2 is 1.6 years later than H2 for all
-24 songs ($p<0.001$). Two results differ from D4--D6: H2's join is not smoother
+era shift as on the test sets. Two results differ from D4--D6: H2's join is not smoother
 than M1's (jump $z$ 0.82 vs.\ 0.78), and the picker keeps far more of $B$'s
 chords than any other method (chord RRI 0.28), which may reflect that its score
 was fixed on this set.
@@ -48,9 +47,9 @@ most modern; without $B$ (M0), the seeds differ far less
 (\secref{sec:discussion_limitations}). \tabref{tab:best_of_k} shows what
 choosing among seeds gains: the best of $k$ takes by the picker score
 (\secref{subsec:best_of_n}), averaged over all $\binom{5}{k}$ subsets of the
-five seeds, so that no single lucky subset decides the result. One IT2 take is
-within 0.6 years of M1's best of five on every set, and IT2's best of two is
-more modern than M1's best of five on every set.
+five seeds, so that no single lucky subset decides the result. For M1, about
+half of the gain of the best of five (47--56\%) already comes from the best of
+two.
 
 \begin{table}[t]
     \centering
@@ -81,7 +80,7 @@ more modern than M1's best of five on every set.
            & IT2 &  0.20   & $-0.19$ & $-2.82$  &  0.20   & $-1.15$ & $-0.75$\\
         \bottomrule
     \end{tabular}
-    \caption{Era shift (ft2, years relative to M0; negative = older) of each
+    \caption{Era shift (FT2, years relative to M0; negative = older) of each
     seed, averaged over the songs of each set. M0 is measured against its own
     seed mean, so its row shows the spread between seeds without $B$.}
     \label{tab:seeds}
@@ -112,7 +111,7 @@ more modern than M1's best of five on every set.
            & IT2 & $-0.75$ & $-0.26$ & $-0.05$ &  0.14   &  0.40\\
         \bottomrule
     \end{tabular}
-    \caption{Era shift (ft2, years relative to M0) of the best of $k$ takes,
+    \caption{Era shift (FT2, years relative to M0) of the best of $k$ takes,
     chosen by the picker score, averaged over all subsets of $k$ of the five
     seeds. $k=1$ is the plain seed mean (\tabref{tab:main}); $k=5$ for M1 is
     M1 + picker.}

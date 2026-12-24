@@ -16,9 +16,8 @@ the prompt unchanged; the change in $A$'s predicted year followed the change
 in the heard chorus's year (Spearman $\rho=0.76$, $p<0.001$; 19 songs,
 3 seeds). Within a song, the leak is strongest in the bars just before $B$
 (\secref{subsec:era_over_time}). These results place the leak in how the model
-uses the audio context, which is what our fixes act on: H2 limits what the
-model hears, IT2 changes how it uses what it hears, and the picker chooses
-among takes.
+uses the audio context rather than in the prompt; H2 acts on this by limiting
+what the model hears, and the picker by choosing among takes.
 
 \noindent\textbf{The seed sets how strongly the model follows $B$.} Each seed
 is shared across songs and methods, so its effect can be compared across songs
@@ -28,20 +27,17 @@ four sets, and seed 2040 the most modern or tied for most modern. Without $B$
 (M1), they differ by 5.9--12.1 years. On D4--D6, the most modern seed also
 keeps the fewest of $B$'s chords (M1 chord RRI $-0.40$ to 0.07, against
 0.13--0.18 for the picker), so it appears to follow $B$ less overall rather
-than to avoid only $B$'s era. The seed is therefore a larger source of
-variation than training (1.5--1.8 years), and the picker exploits this
-variation song by song; always using the most modern seed would not work,
-because it also gives up harmony. IT2 narrows the spread between seeds
-(3.0--6.1 years) but does not remove it. We tested only five seeds and have
-not identified the cause.
+than to avoid only $B$'s era. The picker exploits this variation song by
+song; always using the most modern seed would not work, because it also gives
+up harmony. We tested only five seeds and have not identified the cause.
 
-\noindent\textbf{What the era classifier hears.} ft2 separates real pre-2000
+\noindent\textbf{What the era classifier hears.} FT2 separates real pre-2000
 from real 2010s FMA songs much better than PQ does (AUC 0.75 vs.\ 0.56;
 \tabref{tab:ext_metrics}), so it is not a generic quality score, and in the
 blind listening test, listeners heard IT2 as more modern than M1 in 46 of 64
-trials (\secref{subsec:listening_results}), in the same direction as ft2.
-Those trials, however, used pairs chosen for large ft2 gaps, and we cannot say
-which cues ft2 relies on. Part of its signal may be recording quality rather
+trials (\secref{subsec:listening_results}), in the same direction as FT2.
+Those trials, however, used pairs chosen for large FT2 gaps, and we cannot say
+which cues FT2 relies on. Part of its signal may be recording quality rather
 than musical style: H0, which hears none of $B$, is still 0.7 years older
 than $A_0$ and 0.21 lower in PQ, so repainting alone makes $A$ sound slightly
 older; and IT2 is 1.5--1.8 years later than H2 while production RRI barely
@@ -67,9 +63,9 @@ satisfy both, but we have not tested this.
 D3 (20 songs, 8 cross-era), the development set on which H2 and the picker
 score were chosen, and have not been repeated on D4--D6. The test sets are
 small (17--19 songs, 12--14 cross-era), so each per-set test rests on few
-songs. ft2 is not fully independent of the selection model ft: both share
+songs. FT2 is not fully independent of the selection model FT: both share
 backbone, training data and recipe and differ only in augmentation, and on D3
-the picker gains 4.3 years under ft but only 3.3 years under ft2, so part of
+the picker gains 4.3 years under FT but only 3.3 years under FT2, so part of
 its gain may reflect biases the two classifiers share. The era labels are
 Spotify release years, which can be reissue dates (we removed only titles
 marked as remasters), grouped into five coarse classes, and absolute predicted
