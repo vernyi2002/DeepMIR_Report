@@ -2,50 +2,33 @@
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
 \subsection{Seam Critic}\label{subsec:seam_critic}
-% Module 1, v3. Details in Appendix C.1 (appC1_module1_test.tex).
+% Module 1, v3. Details, and the beat check's equation, in Appendix C.1 (appC1_module1_test.tex).
 % (\paragraph breaks with ismir.sty, so run-in headings are bold text.)
 The seam critic checks each join between a generated section and $B$ in two
 ways: a rule-based beat check and a learned join score (v3).
 
 \textbf{Beat check.}
-Beat This!~\cite{foscarin2024beatthis}, without DBN post-processing, gives a
-beat probability every 20\,ms for 8\,s on each side of the join. A beat grid
-$g$ has a period of 0.3--1.5\,s, in 1\% steps, and a phase, in steps of one
-frame. Its fit to side $s$ is
-$F_s(g) = \sum_{t \in g} e^{-t/4\,\mathrm{s}}\,\ell_s(t)$, where $t$ runs over
-the grid's beats, timed from the join, and
-$\ell_s(t) = \log[(p + 0.02)/(1.02 - p)]$ for the highest beat probability $p$
-within one frame of $t$. The rhythm break
-\begin{equation}
-\begin{split}
-  r = {}& \max_{g} F_L(g) + \max_{g} F_R(g)\\
-        & - \max_{(g_L, g_R) \in \mathcal{C}} \bigl[F_L(g_L) + F_R(g_R)\bigr]
-\end{split}
-  \label{eq:rhythm_break}
-\end{equation}
-compares the best grid of each side with the best pair in $\mathcal{C}$, the
-grid pairs that continue each other through the join (periods at most three
-1\% steps apart and beats within 0.06 of a beat, rounded to frames). A join
-fails when $r > 2$; half or double time does not count as continuing.
+Beat This!~\cite{foscarin2024beatthis} gives beat probabilities for 8\,s on
+each side of the join. We fit the best beat grid to each side and the best pair
+of grids that continue each other through the join; the rhythm break $r$ is the
+fit lost when the two grids must continue each other
+(Appendix~\ref{subsec:module1_details}), and a join fails when $r > 2$.
 
 \textbf{Join score (v3).}
 Three networks with three seeds each read frozen MERT-v1-95M~\cite{li_mert_2024}
 layer-4 features of 4\,s on each side and 15 low-level features such as level,
-brightness, chroma, beat phase and tempo; their standardized logits are
-averaged. They are trained only on synthetic joins built from
-Music4All~\cite{9145170} previews (Appendix~\ref{subsec:module1_details}). Our
-first critic, v1, also used another recording as a bad join, which rewards a
-section for sounding like the same recording as $B$: it preferred candidates
-equalized toward $B$'s tone balance (\secref{subsec:seam_critic_results}), the
-leakage that production RRI measures (\secref{subsec:measuring_leakage}). v3
-drops those joins and adds matched contrasts: a partner recording from the
-anchor's era or the other one, stretched onto the anchor's beat, is a good join,
-and the same pair with a key, tempo or beat fault is a bad one. A change of timbre is never a
-fault. The synthetic good joins rest on estimated beats, and a 25\,ms fade at
-every join hides clicks right at it.
+brightness, chroma, beat phase and tempo; their standardized logits are averaged
+(higher is more natural). They are trained only on synthetic joins built from
+Music4All~\cite{9145170} previews. Our first critic, v1, also used another
+recording as a bad join, which rewards a section for sounding like the same
+recording as $B$: it preferred candidates equalized toward $B$'s tone balance
+(\secref{subsec:seam_critic_results}), the leakage that production RRI measures
+(\secref{subsec:measuring_leakage}). v3 drops those joins and adds matched
+contrasts: a partner recording from the anchor's era or the other one, stretched
+onto the anchor's beat, is a good join, and the same pair with a key, tempo or
+beat fault is a bad one, so a change of timbre is never a fault.
 
 \textbf{Use in the system.}
 The best-of-$N$ picker chooses one candidate per song
-(\secref{subsec:best_of_n}). The critic only flags that candidate for a listen
-when its join fails the beat check; the join score is reported but never changes
-the choice (\secref{subsec:seam_critic_results}).
+(\secref{subsec:best_of_n}); the critic only flags it for a listen when its join
+fails the beat check, and the join score never changes the choice.

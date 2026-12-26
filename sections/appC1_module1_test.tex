@@ -1,115 +1,114 @@
 % ===== Owner: P1 (Alex) =====
 % Only the owner edits this file. Others: leave comments as % NOTE(name): ...
 
-% Module 1 details: seam critic training and tests, listening test
+% Module 1 details: beat check, seam critic training and tests, listening test
 \subsection{Module 1: Seam Critic and Listening Test}\label{subsec:module1_details}
+
+\textbf{Beat check.}
+Beat This!, without DBN post-processing, gives a beat probability every 20\,ms.
+A beat grid $g$ has a period of 0.3--1.5\,s, in 1\% steps, and a phase, in
+steps of one frame. Its fit to side $s$ is
+$F_s(g) = \sum_{t \in g} e^{-t/4\,\mathrm{s}}\,\ell_s(t)$, where $t$ runs over
+the grid's beats, timed from the join, and
+$\ell_s(t) = \log[(p + 0.02)/(1.02 - p)]$ for the highest beat probability $p$
+within one frame of $t$. The rhythm break
+\begin{equation}
+\begin{split}
+  r = {}& \max_{g} F_L(g) + \max_{g} F_R(g)\\
+        & - \max_{(g_L, g_R) \in \mathcal{C}} \bigl[F_L(g_L) + F_R(g_R)\bigr]
+\end{split}
+  \label{eq:rhythm_break}
+\end{equation}
+compares the best grid of each side with the best pair in $\mathcal{C}$, the
+grid pairs that continue each other through the join (periods at most three
+1\% steps apart and beats within 0.06 of a beat, rounded to frames); half or
+double time does not count as continuing.
 
 \textbf{Training.}
 Anchors are Music4All previews (768 train, 128 validation, 256 test,
-artist-disjoint; released 1960--1999, ``old'', or from 2010 on, ``modern''). An
-anchor's natural continuation is a good join. Bad joins inside one recording
-skip 5 or 7 beats, come half a beat or $\frac14$--$\frac34$ beat late, jump 1--6
-semitones in key, 5--12\% in tempo or 3--8\,dB in level, lose 80--250\,ms before
-the join, or fade out; key, tempo and phase faults are compared with versions
-that went through the same stretcher. For v3's contrasts, each training and
-validation anchor is paired, where possible, with one partner from its own era
-and one from the other, with tempo within 6\% and the most similar chroma; 121
-of the 128 validation anchors kept partners (240 pairs). Each training join
-also appears in an ``aged'' view, one side passed through a random
-old-production chain (band limits, shelves, compression, noise), and a loss term
-pushes both views to the same score. The networks are a joint attention model and
-a joint MLP, which read MERT over both sides in one 8\,s pass, and a per-side
-attention model, each with seeds 7, 17 and 27; the epoch is chosen on the
-validation split. The beat-phase and tempo features read 8\,s a side. Each
-network's logits are put in standard deviations of its logits on a calibration
-set (validation joins of the within-recording kinds) and averaged over seeds,
-then over networks; scores are therefore compared only within one critic and
-input mode and are not probabilities. A pilot critic trained on 18 clips with
-only skip and half-beat faults learned a signed-loudness shortcut on D3; every
-later critic was checked for shortcuts.
+artist-disjoint; released 1960--1999 or from 2010 on). An anchor's natural
+continuation is a good join. Bad joins inside one recording skip 5 or 7 beats,
+come half a beat or $\frac14$--$\frac34$ beat late, jump 1--6 semitones in key,
+5--12\% in tempo or 3--8\,dB in level, lose 80--250\,ms before the join, or
+fade out; key, tempo and phase faults are compared with versions that went
+through the same stretcher. For v3's contrasts, each anchor is paired, where
+possible, with a partner from its own era and one from the other, with tempo
+within 6\% and the most similar chroma. Each training join also appears with
+one side passed through a random old-production chain, and a loss term pushes
+both versions to the same score. The networks (a joint attention model and a
+joint MLP over both sides, and a per-side attention model; seeds 7, 17 and 27;
+epochs chosen on the validation split) are standardized on validation joins of
+the within-recording kinds and averaged, so scores are not probabilities and
+are compared only within one critic; the beat-phase and tempo features read
+8\,s a side. The synthetic good joins rest on estimated beats, and a 25\,ms fade
+at every join hides clicks right at it. A pilot critic trained on 18 clips
+learned a signed-loudness shortcut on D3; every later critic was checked for
+shortcuts.
 
 \textbf{Gates.}
-Five gates on point estimates were fixed before the evaluation. T1 (faults): on
-FMA, AUC at least 0.80 for key, tempo, beat-offset and level faults and 0.70 for
-skipped beats, half beats and the three between-recording kinds; on Music4All, a
-within-recording macro at most 0.03 below v1's. T2 (era fairness): on FMA,
-per-era macros over the six within-recording kinds within 0.05 of each other,
-and natural cuts from any two eras outscoring each other in 40--60\% of pairs.
-T3 (natural cuts): on D3, a cut inside the new part scores above its real join
-in at least 75\% of pairs for M0 and 55\% for M1, and M1's joins score above
-M0's in over half of the pairs, also with $B$ at the new part's level. T4 (no
-push toward $B$): on D3, the mean within-song Spearman correlation between the
-score and the closeness of the new part's tone balance to $B$'s below 0.20 in
-absolute value; on the listening material, the mean within-join correlation with
-the tone-balance RRI below 0.20 and the equalization test at most 0.60. T5 (no
-shortcut): on FMA, a logistic model of processing artifacts alone at most 0.60
-macro AUC (it reaches 0.50), the critic at least 0.05 above a logistic model of
-the low-level features (v3: 0.73 against 0.59), and at most 0.03 lost when the
-joins are levelled. No critic passed all five, so the default became the one
-passing the most, ties going to the highest FMA macro over the T1 kinds. All
-four critics pass three: v1 and n4 (v1 without its cross-era joins of two
-recordings) fail T1 and T4, v2 (v1 without any joins of two recordings) fails T1
-and T3, and v3 fails T1 and T2; v3 has the highest macro (0.73 against 0.71).
-Dropping v1's joins of two recordings, which v1 treated as bad, already lowers
+Five gates on point estimates were fixed before the evaluation: T1, per-kind
+fault AUCs on FMA of at least 0.80 for key, tempo, beat-offset and level faults
+and 0.70 for the other kinds, and at most 0.03 below v1 on Music4All; T2, era
+fairness on FMA (per-era macros within 0.05 of each other); T3, natural cuts on
+D3 (a cut inside the new part above its real join, and M1's joins above M0's);
+T4, mean correlations with how close the new part's tone balance is to $B$'s
+below 0.20 in absolute value, and the equalization test at most 0.60; T5, no
+shortcut (for example, the critic at least 0.05 above a logistic model of the
+low-level features; v3: 0.73 against 0.59). No critic passed all five, so the
+default became the one passing the most, ties going to the highest FMA macro
+over the T1 kinds. All four critics pass three: v1 and n4 (v1 without its
+cross-era joins of two recordings) fail T1 and T4, v2 (v1 without any joins of
+two recordings) fails T1 and T3, and v3 fails T1 and T2 and has the highest
+macro (0.73 against 0.71). Dropping v1's joins of two recordings already lowers
 the equalization preference from 0.76 to 0.55 (v3: 0.48) but leaves the
 between-recording macro at 0.58 (v3: 0.65).
 
 \textbf{Per-kind results.}
 On the FMA test split, v3's AUCs inside one recording are 0.81 (key), 0.82
 (tempo), 0.88 (level), 0.65 (skipped beats), 0.72 (half beat) and 0.71 (beat
-offset), and between two recordings 0.70 (key), 0.66 (tempo) and 0.60 (beat
-offset), against 0.60, 0.59 and 0.53 for v1. Per era, v3's within-recording
-macro is 0.73 before 2000, 0.79 for the 2000s and 0.77 for the 2010s. On v1's
-own Music4All test split the between-recording macro is 0.67 for v1 and 0.81 for
-v3. Every between-recording fault in v3's training sits on the right side, so we
-also moved such faults to the left on the validation anchors, which had chosen
-the epochs: v3 still won more matched pairs than v1 ($+0.084$, 95\% CI
-$[0.047, 0.123]$). These checks are synthetic and do not show that v3 ignores
-timbre.
+offset), and between two recordings 0.70, 0.66 and 0.60 for key, tempo and beat
+offset (v1: 0.60, 0.59 and 0.53). Per era, its within-recording macro is 0.73
+before 2000, 0.79 for the 2000s and 0.77 for the 2010s. Training put every
+between-recording fault on the right side; with such faults moved to the left
+on the validation anchors, which also chose the epochs, v3 still won more
+matched pairs than v1 ($+0.084$, 95\% CI $[0.047, 0.123]$). These checks are
+synthetic and do not show that v3 ignores timbre.
 
 \textbf{Letting the join score pick (exploratory).}
-On D3 (M1 candidates, 24 songs), the chosen candidate's mean era shift
-(negative: older than M0) was $-1.86$ $[-3.14, -0.76]$ years for the picker,
-$-5.20$ $[-7.19, -3.44]$ for a random candidate, $-6.69$ $[-9.68, -3.97]$ for
-the listening test's rule (beat check, then the highest join score) and $-5.10$
-$[-7.82, -2.82]$ for the beat check followed by the mean rank of the join score
-and the picker's two terms (95\% song-bootstrap intervals). Choosing by the join
-score thus did not reduce the era cost of a random choice.
+On D3 (M1 candidates, 24 songs), the chosen candidate's mean era shift was
+$-1.86$ $[-3.14, -0.76]$ years for the picker, $-5.20$ $[-7.19, -3.44]$ for a
+random candidate, $-6.69$ $[-9.68, -3.97]$ for the listening test's rule and
+$-5.10$ $[-7.82, -2.82]$ for the beat check followed by the mean rank of the
+join score and the picker's two terms (95\% song-bootstrap intervals). Choosing
+by the join score thus did not reduce the era cost of a random choice.
 
 \textbf{Listening test.}
-For each of the 16 songs, $B$ is the original FMA recording. New parts of whole
-bars, at least 10.5\,s, were repainted by ACE-Step~1.5 XL next to $B$, with the
-song's first R\&B section generated from text as timbre reference (guidance 4).
-They were set 1.5\,dB below $B$ (BS.1770 over the 8\,s next to the join), with
-250\,ms equal-power crossfades inside $B$. Of the 256 modern candidates, 118 pass
-the beat check; at 2 of the 32 joins none passes, and the rule then takes the
-highest join score. Clips are 10\,s, normalized to $-18$\,LUFS, with the join in
-the middle. Each of
-the four question sets has 32 questions (one per join), 3 repeats with sides
-swapped, 2 check questions and a practice pair (about 25 minutes); for each
-question, listeners rate both clips on a five-point naturalness scale and then
-choose one. Nine context questions (a splice that never heard $B$, or $B$'s own
-style, against a modern candidate) fill joins without a beat or rank question
-and are illustrative only. All four listeners passed both checks, and 9 of 12
-repeats matched the first answer.
+$B$ is the original FMA recording. New parts of whole bars, at least 10.5\,s,
+were repainted by ACE-Step~1.5 XL next to $B$, with the song's first R\&B
+section, generated from text, as timbre reference, set 1.5\,dB below $B$ with
+250\,ms crossfades inside $B$. Of the 256 modern candidates, 118 pass the beat
+check; at 2 of the 32 joins none passes, and the rule then takes the highest
+join score. Each of the four question sets has 32 questions, one per join, plus
+3 repeats with sides swapped and 2 check questions; listeners rate both clips on
+a five-point naturalness scale and then choose one. Nine context questions
+across the sets fill joins without a beat or rank question and are illustrative
+only. All four listeners passed both checks, and 9 of 12 repeats matched.
 
 \textbf{Results.}
 P: 39/64 (0.61, 95\% CI $[0.45, 0.77]$, $p = 0.084$); leaving out any one
 listener or any one song gives 0.58--0.65. S1: 20/29 (0.69, $[0.51, 0.87]$,
 $p = 0.021$) and S2: 14/26 (0.54, $[0.31, 0.76]$, $p = 0.36$) are exploratory,
-since P failed (had it passed, they would have been Holm-corrected). In a
-simulation with one listener per question set, P passes with probability 0.28,
-0.53 and 0.85 at true shares of 0.58, 0.63 and 0.70. Of the pre-registered
-exploratory measures, the candidate nearer to $B$ in tone balance (third-octave
-spectrum shape) was chosen in 82 of 118 questions (0.69, $[0.60, 0.79]$,
-$p = 0.0005$; 24 of 29 beat questions), the one nearer in brightness or stereo
-width in 0.60 ($p = 0.027$, $0.041$, uncorrected), and the one nearer in crest
-factor in 0.48; after Holm correction over these four measures, only tone
-balance stays below 0.05. On the 29 beat questions, the share of choices a
-measure agrees with is 0.76 for v1, 0.72 for v3 and for MERT distance, 0.69 for
-the beat check, 0.62 for the MFCC jump, 0.55 for MusicGen surprise (after
-LoopGen's seam perplexity), 0.52 for the level step and for chroma, and
-0.48--0.52 for Audiobox Aesthetics; no difference from v3 is significant.
+since P failed. With one listener per question set, P passes with probability
+0.28, 0.53 and 0.85 at true shares of 0.58, 0.63 and 0.70 (simulation). Among
+the pre-registered exploratory measures, the candidate nearer to $B$ in tone
+balance (third-octave spectrum shape) was chosen in 82 of 118 questions (0.69,
+$[0.60, 0.79]$, $p = 0.0005$), and it is the only one of the four (with
+brightness and stereo width, 0.60 each, uncorrected $p = 0.027$ and $0.041$, and
+crest factor, 0.48) below 0.05 after Holm correction. On the 29 beat questions,
+the share of choices a measure agrees with is 0.76 for v1, 0.72 for v3, 0.69
+for the beat check and 0.48--0.72 for the others we tried (MERT distance, MFCC
+jump, MusicGen surprise after LoopGen's seam perplexity, level step, chroma and
+Audiobox Aesthetics); no difference from v3 is significant.
 
 \textbf{Post hoc split.}
 After a preview of three listeners' answers, we split each question type by
@@ -117,10 +116,9 @@ whether the candidate under test, $x$ (the rule's pick or the passing
 candidate), is nearer to $B$ in tone balance than its opponent
 (\figref{fig:module1_split}). $x$ won mostly when it was nearer (P 27/38, S1
 18/21, S2 10/15) and lost more often than it won when it was farther (11/25,
-2/8, 4/11). With stereo width as the measure, the P pattern holds (0.39 when
-farther), but on the beat questions it reverses: a passing candidate farther
-from $B$ in width or in crest factor wins 10 of 13 and 9 of 12. The pattern is
-therefore clearest for tone balance.
+2/8, 4/11). With stereo width, the P pattern holds (0.39 when farther), but on
+the beat questions it reverses: a passing candidate farther from $B$ in width or
+in crest factor wins 10 of 13 and 9 of 12.
 
 \begin{figure}[t]
   \centering
