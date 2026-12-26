@@ -1,8 +1,58 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-% First era LoRA: P3 provides the numbers
-
+% Evidence: DeepMIR_Final c6efdf1, scripts/module2/m2a.py and m2_dpo.py;
+% Google Doc Option 1; Option B draft and the 2026-12-15 run records.
+\providecommand{\pTwoVerify}[1]{\textcolor{red}{[VERIFY: #1]}}
 \subsection{Trained Model: DPO LoRA}\label{subsec:dpo_lora}
-% - How pairs are built
-% - Round 1 vs round 2 (it2)
-% - Why Option A failed; Option B
+We train a low-rank adapter to improve the trade-off between era leakage and harmonic retention without selecting among multiple candidates at inference.
+The ACE-Step~1.5 \texttt{acestep-v15-sft} backbone remains frozen; LoRA~\cite{hu2021lora} updates the decoder's query, key, value, and output projections with rank~16, scaling parameter~32, and no adapter dropout.
+IT2 denotes the second-round adapter deployed with H2, the two-bar conditioning window.
+
+\textbf{Automatic preference pairs.}
+Candidate construction uses a pool of 200 older Music4All excerpts, with one excerpt per artist and evaluation material excluded.
+The archived model description reports 175 training excerpts from this pool.
+Each training canvas lasts 12~s, with a real 4~s excerpt $B$ in the middle and two 4~s flanks to generate.
+For each $B$, eight candidates share the same text and audio conditioning and differ in sampling seed.
+We select the highest-scoring candidate that satisfies the beat and seam gates, using the key/chroma and unaugmented-era score in \eqref{eq:rerank}.
+Here the text-only era reference is averaged over two seeds.
+The gates require an octave-folded log-tempo discrepancy of at most 0.06, seam score at most 2.0, and boundary level discrepancy at most 6~dB.
+The winner is paired separately with the three remaining candidates with the lowest predicted era shifts.
+An excerpt contributes no pairs if a valid winner or its cached conditioning is unavailable.
+Chord-progression RRI and the augmented FT2 era model do not determine these IT2 preferences.
+
+\textbf{Relative flow-matching loss.}
+Let $x^+$ and $x^-$ be the preferred and rejected audio latents under conditioning $c$.
+For either latent $x$, we form $x_t=(1-t)x+t\epsilon$, where $\epsilon$ is Gaussian noise, and train the velocity prediction against $\epsilon-x$.
+The flank error is
+\begin{equation}
+ e_\theta(x;t,\epsilon,c)=
+ \frac{\|m\odot[v_\theta(x_t,t,c)-(\epsilon-x)]\|_2^2}{|m|},
+ \label{eq:p2_flow_error}
+\end{equation}
+where $m$ masks out the protected middle segment and $|m|$ counts the unmasked scalar entries.
+The implementation excludes latent frames 100--199 from a 300-frame canvas.
+Following the relative-error construction of Diffusion-DPO~\cite{wallace2024diffusiondpo}, we use
+\begin{align}
+ d_\theta &=[e_\theta(x^+)-e_{\mathrm{ref}}(x^+)]\nonumber\\
+          &\quad-[e_\theta(x^-)-e_{\mathrm{ref}}(x^-)],\\
+ \mathcal{L}_{\mathrm{pref}}
+   &=-\mathrm{E}\!\left[\log\sigma\!\left(-\frac{\beta}{2}d_\theta\right)\right].
+ \label{eq:p2_preference_loss}
+\end{align}
+The expectation is over pairs, timesteps, and noise; winner and loser share the sampled timestep, noise, and conditioning.
+The reference is the frozen backbone with the adapter disabled, including during the second round.
+This is a flow-matching adaptation of the diffusion preference surrogate, rather than an exact likelihood-based DPO objective.
+
+\textbf{Training rounds and alternatives.}
+Round~1 uses candidates from the base model and trains the adapter for 2,000 steps.
+Round~2 regenerates candidates with the round-1 adapter, rebuilds the preferences, and continues from that adapter for 1,000 steps to obtain IT2.
+An earlier era-augmentation approach instead modifies the protected context through EQ, saturation, stereo width, and level matching to an older reference while retaining the original modern flanks as reconstruction targets.
+Its clean-context control uses the same repaint training setup without that augmentation.
+The earlier winner-only supervised fine-tuning approach reconstructs selected outputs without the rejected candidates or reference comparison; development runs did not preserve the desired trade-off and were not retained as the final model.
+\pTwoVerify{Reconcile the reported 175 training excerpts with the retained excerpts and pairs in each final DPO run, and confirm the learning rate and $\beta$ from its logs; source-code defaults are not run records. P3 should supply the earlier era-adaptation baseline numbers.}
+
+The separate real-chorus \emph{Option B} trains on modern flanks surrounding an inserted older excerpt.
+We align downbeat, tempo, key, and level before replacing the middle 4~s of each 12~s modern clip with $B$; the original modern flanks remain the targets.
+Of 343 aligned pairs, 257 pass the key check, leaving 240 training and 17 validation pairs from artist-disjoint modern-clip splits.
+The adapter uses the same rank and projection targets, with AdamW at $10^{-4}$ for 1,000 steps, four accumulation steps, and seed~3029.
+Only flank reconstruction contributes to the loss.
+Unlike the generated preference pairs, these targets were not composed in response to the inserted $B$; \secref{subsec:option_b_failure} evaluates the consequences of this mismatch.

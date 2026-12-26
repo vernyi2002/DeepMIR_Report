@@ -1,4 +1,46 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-
+% Adapted from Pei-Hsuan's existing Option B Google Doc draft.
+% Values recomputed from D3/D5 Option B rerank.csv, averaging seeds within song.
+% This table uses rri_progr, not the three-component rri_comp in the Doc.
 \subsection{Option B Failure}\label{subsec:option_b_failure}
+Option B reduces the automatic era shift toward older production, but loses harmonic retention and join continuity.
+Its validation flank loss decreases from 1.039 before training to 0.982 at step~1,000, yet the reconstruction improvement does not translate into the desired continuation behavior.
+We evaluate the same adapter with full-context M1 and with H2 on D3 (24 songs) and D5 (19 songs), averaging five seeds within each song before averaging across songs.
+The M0, M1, H2, and IT2 comparisons reuse their existing outputs.
+
+\begin{table}[t]
+ \centering
+ \small
+ \setlength{\tabcolsep}{3.5pt}
+ \begin{tabular}{llrrr}
+ \toprule
+ Set & Method & Era & Chord & Seam \\
+ \midrule
+ D3 & M1            & $-5.20$ & $+0.17$ & 0.78 \\
+    & M1 + Option B & $-4.01$ & $-0.31$ & 3.53 \\
+    & H2            & $-3.96$ & $+0.15$ & 0.82 \\
+    & H2 + Option B & $-1.98$ & $-0.16$ & 3.41 \\
+    & IT2           & $-2.36$ & $+0.14$ & 0.76 \\
+ \midrule
+ D5 & M1            & $-5.26$ & $+0.08$ & 0.71 \\
+    & M1 + Option B & $-3.76$ & $-0.30$ & 3.08 \\
+    & H2            & $-4.08$ & $+0.12$ & 0.51 \\
+    & H2 + Option B & $-1.81$ & $-0.22$ & 3.21 \\
+    & IT2           & $-2.25$ & $+0.12$ & 0.46 \\
+ \bottomrule
+ \end{tabular}
+ \caption{Option B under full and two-bar conditioning. Era is the FT2 shift in predicted years relative to M0 (closer to zero indicates less aging); chord is chord-progression RRI (higher is better); seam is $\mathrm{seam}_z$ (lower is better). IT2 includes H2.}
+ \label{tab:p2_option_b}
+\end{table}
+
+Both Option B variants have negative chord-progression RRI on both sets (Table~\ref{tab:p2_option_b}).
+Under this measure, their generated flanks are less similar to $B$ than the text-only M0 reference, which never hears $B$.
+The seam score rises to 3.08--3.53, compared with 0.51--0.82 for the corresponding unadapted baselines.
+With H2, Option B predicts a year only 0.38 years later than IT2 on D3 and 0.43 later on D5, while its chord and seam scores are substantially worse.
+Audiobox production quality increases to 8.03 and 8.10, respectively, but this score evaluates the generated flanks rather than continuity across the joins.
+It therefore does not resolve the boundary failures.
+
+The training construction offers a plausible explanation: matching tempo and key does not make the original modern flanks a suitable continuation of the inserted chorus.
+Reconstructing those targets may reward reduced reliance on $B$.
+The results are consistent with that interpretation, but do not establish that the model ignores $B$: only one training configuration was evaluated, without a controlled intervention that changes $B$ while holding the other inputs fixed.
+We therefore retain IT2 and report Option B as a negative result under the tested construction, based on automatic metrics rather than listening judgments.

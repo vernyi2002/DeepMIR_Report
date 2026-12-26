@@ -1,5 +1,38 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-
+% Evidence: outputs/final/final_table.md, work/m2_d{4,5,6}/rerank.json,
+% cost.json, and scripts/module2/m2_cost.py at DeepMIR_Final c6efdf1.
 \subsection{Trained Model vs.\ Best-of-5 Picker}\label{subsec:it2_vs_picker}
-% it2 vs best-of-5 picker (cost)
+IT2 approaches the mean FT2 era score of the M1 best-of-5 picker with a one-candidate generation budget.
+Table~\ref{tab:p2_picker} compares the expected outcome of one IT2 draw, estimated by averaging five seeds per song, with the single M1 candidate selected from five seeds by \eqref{eq:rerank}.
+Paired Wilcoxon tests use songs as the units of comparison.
+The mean era differences range from $-0.58$ to approximately zero predicted years on D4--D6; none is statistically significant.
+Chord-progression RRI is also slightly lower for IT2, with no detected difference in these sets.
+These tests do not establish equivalence or non-inferiority, for which no margin was specified.
+Mean seam scores are lower for IT2 (0.65/0.46/0.36 versus 0.90/0.70/0.64), while flank production-quality scores remain close (8.00/7.88/7.91 versus 7.94/7.85/7.88), in D4/D5/D6 order.
+These descriptive quality comparisons do not establish perceptual non-inferiority.
+
+\begin{table}[t]
+ \centering
+ \small
+ \begin{tabular}{lrrrr}
+ \toprule
+ Set & $\Delta$ era & $p$ & $\Delta$ chord & $p$ \\
+ \midrule
+ D4 & $-0.581$ & .798 & $-0.003$ & .984 \\
+ D5 & $-0.001$ & .922 & $-0.017$ & .953 \\
+ D6 & $-0.045$ & .306 & $-0.026$ & .854 \\
+ \bottomrule
+ \end{tabular}
+ \caption{One-candidate IT2 minus M1 best-of-5. Era is the FT2 predicted-year shift; chord is chord-progression RRI. Positive differences favor IT2. Tests are paired across 19, 19, and 17 songs, respectively.}
+ \label{tab:p2_picker}
+\end{table}
+
+Relative to H2 without the adapter, IT2 increases the mean FT2 predicted year by 1.80, 1.83, and 1.53 years on D4, D5, and D6, respectively ($p<.001$ within each set).
+The per-song improvement occurs on 19/19, 18/19, and 17/17 songs: 54/55 is therefore an automatic comparison, not a listener vote count.
+Training and selection can also be combined.
+Applying best-of-5 to IT2 improves its era score over M1 best-of-5 by 1.67 years on D4 ($p=.0033$), 1.76 on D5 ($p=.0028$), and 1.11 on D6 ($p=.225$); the last comparison remains inconclusive.
+
+The resource comparison concerns candidate count only: one generation for IT2 versus five for the picker.
+It does not measure elapsed time, scoring overhead, or amortized training cost.
+The evidence also differs across sets: IT2 was added to D4 retrospectively, specified before D5 generation, and fixed as the incumbent in D6, where IT3 was evaluated as a possible replacement.
+Thus D4--D6 comprise 55 evaluation songs, but do not constitute three equally selection-free confirmations.

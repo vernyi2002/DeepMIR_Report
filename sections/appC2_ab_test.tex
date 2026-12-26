@@ -1,4 +1,37 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
+% Source: scripts/module2/m2_abtest_clear.py, DeepMIR_Final c6efdf1.
+\providecommand{\pTwoVerify}[1]{\textcolor{red}{[VERIFY: #1]}}
+\subsection{Module 2 A/B Protocol}\label{subsec:p2_ab_details}
+The following specifies the archived trial-construction code for the evaluation in \secref{subsec:p2_ab_design}.
+\pTwoVerify{Confirm that the final deployed test used this manifest and interface version; archive the actual trial and response files with the report.}
 
-% A/B test details (pairs, clip lengths, consistency on swapped repeats)
+\textbf{Main pairs.}
+The eligible pool contains cross-era songs from D4--D6 with both M1 and IT2 outputs at a matched sampling seed.
+For each song, the script selects the seed maximizing the FT2 predicted-year difference between IT2 and M1, then ranks songs by that difference and retains 16 distinct songs.
+Consequently, both song and seed selection favor cases with a large measured difference between methods.
+These pairs are intended as an audibility check, not as a random sample for estimating corpus-wide listener preference.
+The script constants specify 16 main pairs; its older prose description of ten pairs is not used as the trial count.
+
+\textbf{Excerpts and presentation.}
+The extraction window covers 15~s before and 5~s after the first transition into $B$, clipped at the available audio boundaries.
+The script applies 50~ms fades at the excerpt endpoints and does not add separate per-clip level normalization.
+A fixed random seed of 4031 determines left/right assignment and trial order in the generated manifest.
+Reusing that manifest gives listeners the same randomized schedule; it does not independently randomize a new schedule for each listener.
+The intended prompts distinguish perceived modernity, transition smoothness, and musical naturalness.
+These are separate judgments, so a modern-sound choice does not imply a preference on the other two questions.
+\pTwoVerify{Check the exact displayed wording, whether both clips had to finish before voting, whether a tie or ``cannot tell'' option was available, and any listening instructions.}
+
+\textbf{Anchors and swapped repeats.}
+Three additional pairs compare M0 and M8 on clean cross-era D3 cases selected for large FT2 differences.
+They provide an era-discrimination diagnostic rather than ground truth for every perceptual question.
+Three main pairs are repeated with the sides swapped to measure within-listener consistency after mapping responses back to method identity.
+The scripted design thus contains 22 trials: 16 main, three anchor, and three repeat trials.
+Anchor outcomes and repeat agreement are reported separately from the main tally; neither duplicates nor anchors increase the main sample size.
+
+\textbf{Tally and interpretation.}
+For each question, main-trial answers must first be mapped from displayed side to method using the trial manifest, then counted within each listener and each song pair.
+Four complete responses would yield 64 judgments per question.
+Missing answers, duplicate submissions, and any exclusions must be documented before that denominator is fixed.
+The analysis script includes a pooled binomial calculation, but treating every answer as independent would ignore that the same listeners judge the same songs.
+The report therefore retains descriptive counts pending the response audit and does not use a pooled test to claim generalization across listeners or songs.
+\pTwoVerify{Supply the four response files or equivalent export; confirm listener eligibility and exclusions; tabulate all three main questions, anchor outcomes, and swapped-repeat agreement by listener. The older single-listener IT2--H2/picker export belongs to a different test.}
