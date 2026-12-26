@@ -1,4 +1,17 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
+% Verified against ab_test_v2/{answers/,votes.json,trials.json,result.json}
+% and the accompanying 2026-12-26 protocol record.
+\textbf{Module 2 A/B evaluation.}\label{subsec:p2_ab_design}
+Four listeners completed a forced-choice A/B test comparing IT2 with the unadapted full-context repaint baseline M1.
+The test asks whether large automatic era differences are audible and whether they coincide with smoother joins or more natural continuations.
+For each cross-era song in D4--D6, the selection script retains the matched seed with the largest FT2 year difference in favor of IT2, then selects the 16 songs with the largest differences.
+The resulting sample contains nine D4, five D5, and two D6 songs, with selected FT2 differences of 12.2--30.2 predicted years.
+This deliberately enriched sample measures audibility in selected cases, rather than average preference over the evaluation corpus.
 
-% Our A/B test design (anchors, swapped repeats, forced choice)
+Each pair presents the first transition into $B$, with up to 15~s before the join and 5~s after it.
+The interface requires both clips to finish before listeners choose the more modern-sounding output, the smoother join, and the more natural musical continuation, without a tie option.
+Method identities are hidden and left/right positions are randomized.
+Three M0--M8 anchor pairs and three main pairs repeated with reversed sides provide separate diagnostic checks; they do not enter the main preference tally.
+All four returned answer sheets contain responses to every question on all 22 trials.
+Appendix~\ref{subsec:p2_ab_details} specifies presentation and scoring.
+Because IT2 also uses H2 while M1 uses full conditioning, this comparison evaluates the combined system and cannot isolate the effect of DPO training.

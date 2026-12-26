@@ -1,4 +1,56 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
+% Verified from the 2026-12-26 Module 2 evidence package.
+% Raw answer sheets and Music4All pair manifests are not redistributed here.
+\subsection{Module 2 A/B Protocol}\label{subsec:p2_ab_details}
+Four listeners returned complete answer sheets for the 22-trial protocol in \secref{subsec:p2_ab_design}.
+The original CSV sheets match the merged responses after mapping each displayed side to its method through the trial manifest.
+All four sheets are included, with no missing responses.
+Listener labels L1--L4 below denote the four distinct response codes.
 
-% A/B test details (pairs, clip lengths, consistency on swapped repeats)
+\textbf{Main pairs.}
+The eligible pool contains cross-era songs from D4--D6 with both M1 and IT2 outputs at a matched sampling seed.
+For each song, the script selects the seed maximizing the FT2 predicted-year difference between IT2 and M1, then ranks songs by that difference and retains 16 distinct songs.
+The final manifest contains nine D4, five D5, and two D6 songs, with differences of 12.2--30.2 predicted years.
+Both song and seed selection therefore favor cases with a large measured difference between methods.
+These pairs provide an audibility check rather than a random sample for estimating corpus-wide listener preference.
+
+\textbf{Excerpts and presentation.}
+The extraction window covers 15~s before and 5~s after the first transition into $B$, clipped at the available audio boundaries.
+The script applies 50~ms fades at the excerpt endpoints and does not add separate per-clip level normalization.
+Seed~4031 determines the randomized manifest; the answer sheets record four different presentation orders.
+The left/right method assignments are shared across listeners, with IT2 on the left for six main pairs and on the right for ten.
+The documented interface requires both clips to finish before answering and offers a forced left/right choice for modernity, join smoothness, and musical naturalness.
+
+\textbf{Anchors and swapped repeats.}
+Three anchor pairs compare M0 and M8 on clean cross-era D3 cases selected for large FT2 differences.
+Listeners choose M0 as more modern in 12/12 answers, as having the smoother join in 3/12, and as more natural in 9/12.
+The anchors thus provide an era-discrimination check, not ground truth for every question.
+Three main pairs are repeated with reversed sides and new clip filenames.
+Consistency is computed after mapping each answer back to method identity: 8/12 modernity judgments, 10/12 join judgments, and 9/12 naturalness judgments agree with their corresponding main trials.
+The combined agreement is 27/36; anchor and repeat answers are excluded from the 64 main judgments per question.
+
+\begin{table}[t]
+ \centering
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{lrrrr}
+ \toprule
+ Listener & Modern & Join & Natural & Repeat \\
+ \midrule
+ L1 & 11/16 & 5/16 & 5/16 & 5/9 \\
+ L2 & 12/16 & 9/16 & 11/16 & 7/9 \\
+ L3 & 14/16 & 9/16 & 9/16 & 9/9 \\
+ L4 & 9/16 & 7/16 & 9/16 & 6/9 \\
+ \bottomrule
+ \end{tabular}
+ \caption{Per-listener IT2 choices on main pairs. The last column is agreement with the original choice on the three swapped repeats, pooled over three questions.}
+ \label{tab:p2_listener_details}
+\end{table}
+
+\textbf{Response patterns and interpretation.}
+Table~\ref{tab:p2_listener_details} shows individual main counts and repeat agreement.
+Modernity and naturalness receive identical choices on 14, 21, 14, and 22 of the 22 trials for L1--L4, respectively, so the two questions should not be treated as independent evidence.
+The corresponding numbers of left-side choices are 39, 34, 40, and 39 out of 66 answers per listener.
+Randomized assignment does not eliminate possible position effects in this small realized sample, particularly because the main assignments are not evenly balanced.
+The reported pooled binomial tests are nominal diagnostics: they do not model dependence among judgments of the same songs or by the same listeners, and no adjustment is made for the three questions.
+The results are therefore reported primarily as counts, with conclusions restricted to the selected cases.

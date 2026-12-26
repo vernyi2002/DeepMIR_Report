@@ -30,7 +30,7 @@ shift as on D4--D6 (\tabref{tab:d3}, Appendix~\ref{sec:seed_tables}).
            & H2                   & $-4.08$ & 0.12 &  0.18 & 0.51 & $-0.07$ & 0.57 & 7.84 & 0.389\\
            & IT2 (ours)           & $-2.25$ & 0.12 &  0.16 & 0.46 &  0.00 & 0.62 & 7.88 & 0.392\\
            & M1 + picker          & $-2.25$ & 0.13 &  0.11 & 0.70 & $-0.12$ & 0.58 & 7.85 & 0.382\\
-           & Option B             & $-1.81$ & $-0.22$ & 0.08 & 3.21 & $-0.10$ & 0.42 & 8.10 & 0.413\\
+           & H2 + Option B        & $-1.81$ & $-0.22$ & 0.08 & 3.21 & $-0.10$ & 0.42 & 8.10 & 0.413\\
         \midrule
         D6 & M0 (text only)       &  0.00 &  0.00 &  0.00 & 1.98 & $-0.20$ & 0.14 & 8.26 & 0.474\\
         (17) & M1 (plain repaint) & $-3.17$ & 0.16 &  0.07 & 0.55 & $-0.25$ & 0.47 & 7.80 & 0.367\\
@@ -69,20 +69,20 @@ Production RRI barely changes (0.07--0.16 vs.\ 0.08--0.18), which suggests
 that the era model responds to a difference that our five hand-made production
 features do not capture (\secref{sec:discussion_limitations}).
 
-\noindent\textbf{The picker reaches a similar era at five times the cost.}
+\noindent\textbf{The picker reaches a similar era with five times the generations.}
 Best-of-5 on M1 is as modern as IT2 (within 0.6 years on each set) with equal
 or higher chord RRI and lower production RRI, but it needs five generations per
 song and keeps M1's rougher joins (jump $z$ 0.64--0.90 vs.\ 0.36--0.65).
 \secref{subsec:it2_vs_picker} compares the two in detail.
 
-\noindent\textbf{Option B stops using $B$.} Option B looks modern ($-1.8$ years
+\noindent\textbf{Option B loses $B$'s chords.} Option B looks modern ($-1.8$ years
 on D5), but its chord RRI is negative ($-0.22$) and its join jump is 3.2, worse
-than the splice M0: it ignores $B$ rather than following it
-(\secref{subsec:option_b_failure}).
+than the splice M0: its $A$ is further from $B$'s chords than M0, which never
+hears $B$ (\secref{subsec:option_b_failure}).
 
 \noindent\textbf{Quality and prompt.} Every repaint that follows $B$ scores
 about 0.3--0.5 lower in PQ and 0.08--0.13 lower in CLAP prompt match than M0,
-including H2 and IT2; Option B, which ignores $B$, loses less (0.18 and 0.06).
+including H2 and IT2; Option B, which follows $B$ least, loses less (0.18 and 0.06).
 \secref{subsec:ext_metrics} shows that part of this drop comes from repainting
 itself. The v3 join score is slightly higher for IT2 than for H2 on all three
 sets, but the differences between methods are small, and the beat check does

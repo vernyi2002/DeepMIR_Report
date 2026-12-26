@@ -1,4 +1,10 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-
-% Preference training for generation (DPO, RLHF for music)
+% References are supplied separately in p2_handoff/p2_references.bib for P4.
+\textbf{Preference training for music.}
+Preference optimization can target properties that are difficult to specify through reconstruction alone.
+Rafailov et al.~\cite{rafailov2023dpo} formulate direct preference optimization (DPO) as a pairwise classification objective relative to a reference policy, avoiding a separately fitted reward model and a reinforcement-learning loop.
+Wallace et al.~\cite{wallace2024diffusiondpo} extend this approach to diffusion models through a denoising-based surrogate for likelihood.
+For music, Cideron et al.~\cite{cideron2024musicrl} fine-tune MusicLM with reinforcement learning using rewards for audio quality and text adherence, and incorporate human pairwise preferences in MusicRL.
+These approaches distinguish the optimization procedure from the source of supervision: preference labels may encode human judgments or an automatic criterion.
+Our training uses automatic preferences that balance harmonic retention against predicted era leakage, with beat and seam constraints on the preferred candidate.
+We adapt the relative-error objective to ACE-Step's flow-matching decoder and evaluate human judgments separately; the listening-test responses are not training labels.

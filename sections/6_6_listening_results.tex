@@ -1,4 +1,31 @@
 % ===== Owner: P2 =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-
+% Counts independently reproduced from four original CSV answer sheets,
+% votes.json, and trials.json; matched against result.json on 2026-12-26.
 \subsection{Listening Test Results}\label{subsec:listening_results}
+Listeners judge IT2 more modern than M1 in 46 of 64 main-trial responses (71.9\%; Table~\ref{tab:p2_listening}).
+Each listener selects IT2 on more than half of the 16 main pairs, with individual counts of 11, 12, 14, and 9.
+Choices for join smoothness (30/64) and naturalness (34/64) are approximately evenly divided.
+The observed modernity advantage therefore does not extend to a clear preference on either of these two dimensions.
+
+\begin{table}[t]
+ \centering
+ \small
+ \begin{tabular}{lrrr}
+ \toprule
+ Question & IT2 choices & Share & Nominal $p$ \\
+ \midrule
+ Modern sound & 46/64 & 71.9\% & .0006 \\
+ Smoother join & 30/64 & 46.9\% & .708 \\
+ Natural continuation & 34/64 & 53.1\% & .708 \\
+ \bottomrule
+ \end{tabular}
+ \caption{Four-listener A/B results on 16 selected main pairs. Anchor and repeat trials are excluded. Nominal $p$-values are unadjusted, two-sided pooled binomial tests against 50\%; they do not account for repeated judgments by listener and song.}
+ \label{tab:p2_listening}
+\end{table}
+
+All 12 anchor judgments identify the text-only M0 output as more modern than M8.
+Agreement between a main pair and its side-swapped repeat is 27/36 (75.0\%) across all three questions: 8/12 for modernity, 10/12 for joins, and 9/12 for naturalness.
+The nominal pooled modernity test gives $p=.0006$, but the 64 answers are repeated assessments of the same 16 pairs by four listeners.
+We therefore interpret the counts as descriptive evidence for audibility in these selected cases, rather than treating the pooled test as population-level inference.
+The sample was selected for large FT2 differences, IT2 and M1 differ in both training and conditioning, and only the first join is presented.
+The test consequently does not establish corpus-wide preference, isolate a DPO effect, or assess the second join.
