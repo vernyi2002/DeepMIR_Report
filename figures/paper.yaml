@@ -1,0 +1,13 @@
+venue: generic
+font: times
+roles:
+  input: grey.light
+  baseline: blue.pale
+  core: orange.light
+  neutral: grey.pale
+  temporal: gold.light
+symbols:
+  B: {meaning: recorded reference excerpt, defined_in: caption}
+  A^-: {meaning: generated front section, defined_in: caption}
+  A^+: {meaning: generated outro, defined_in: caption}
+  n: {meaning: number of reference bars heard per repaint pass, defined_in: caption}

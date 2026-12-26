@@ -1,10 +1,88 @@
-% ===== Owner: P4 (editor) =====
-% Only the owner edits this file. Others: leave comments as % NOTE(name): ...
-% 3.1 song layout, 3.2 prompts and lyrics, 3.3 baselines, plus the pipeline figure
-
+% ===== Owner: P4 (editor); complete draft prepared by P2 at the user's request =====
+% Verified against DeepMIR_Final c6efdf1f4af73664ab8d71e620059dbcd7a809e9.
+% See p2_handoff/SECTION3_REVIEW_zh_TW.md for the source and integration audit.
 \section{Problem Formulation}\label{sec:problem_formulation}
-\subsection{Song Layout}
+Given a recorded reference excerpt $B$ and a text specification $c$ for a modern song, we seek to generate surrounding sections $A$ that are harmonically compatible with $B$ and join it smoothly while following the production style specified by $c$.
+The reference recording remains part of the output, so the task concerns the influence of $B$ on the newly generated audio.
+We study older references in the cross-era setting and use modern references as same-era controls.
+Harmony, production, and transition quality are evaluated separately: reducing reference influence is useful only when musical compatibility is retained.
 
-\subsection{Prompts and Lyrics}
+\subsection{Song Layout}\label{subsec:song_layout}
+The common layout is intro (4 bars), verse (8), pre-chorus (4), reference $B$ (nominally 8), and outro (4), with bar durations determined by the target tempo in 4/4 time.
+Let $A_s^{-}$ denote the generated intro, verse, and pre-chorus, and $A_s^{+}$ the generated outro for sampling seed $s$.
+The output song and the audio used for leakage evaluation are
+\begin{equation}
+ Y_s=\operatorname{splice}(A_s^{-},B,A_s^{+}),
+ \qquad A_s=A_s^{-}\Vert A_s^{+},
+ \label{eq:task_layout}
+\end{equation}
+where $\Vert$ denotes concatenation after removing the reference interval.
+Thus, leakage measures concern $A_s$, whereas transition measures concern the two joins in $Y_s$.
+The reference $B$ denotes the prepared excerpt placed on the song timeline; its extraction is described in \secref{subsec:data}.
 
-\subsection{Baselines}
+For repainting, we place $B$ on a canvas with silent regions before and after it.
+ACE-Step~\cite{ace_step}, using the 1.5 SFT backbone, first generates $A_s^{-}$ and then generates $A_s^{+}$ from the first pass's output.
+Both repaint masks exclude the reference interval.
+Full-context repainting exposes all of $B$ in both passes.
+The H-$n$ variants instead retain only the first $n$ bars of $B$ for the first pass and the last $n$ bars for the second, muting the remainder of that interval; the second pass also retains the generated front section.
+After restricted-context generation, the full recorded $B$ is restored.
+M0, H-$n$, and the H2-based adapters use a shared insertion routine with 50~ms blends at both reference boundaries; preservation is subject to this boundary processing.
+Figure~\ref{fig:problem_pipeline} summarizes the layout and evaluation workflow.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=\linewidth]{figures/problem_pipeline.pdf}
+ \caption{\textbf{Only M1 best-of-5 selects candidates in the main comparison.} The layout contains the generated front $A^{-}$, recorded reference $B$, and generated outro $A^{+}$; H-$n$ hears $n$ reference bars per repaint pass. Bar counts are nominal. Orange marks IT2, blue the other generation routes. Unselected methods retain five evaluation repetitions; the picker uses harmony and FT, while FT2 and join measures evaluate outputs.}
+ \label{fig:problem_pipeline}
+\end{figure*}
+
+\subsection{Prompts and Lyrics}\label{subsec:prompts_lyrics}
+The automated preparation pipeline combines a fixed genre template targeting a 2020s production style with the estimated tempo and key of $B$ and a coarse vocal tag.
+The preparation script chooses the tag from the median voiced pitch of the separated vocal stem: above 175~Hz gives \emph{female vocal}, and otherwise \emph{male vocal}.
+This heuristic supplies a conditioning tag rather than a singer-identity constraint.
+Genre templates and song metadata are fixed across the compared methods; ACE-Step's automatic caption and metadata generation are disabled.
+
+For automatically prepared songs, verse and pre-chorus text comes from a fixed lyric bank, with one entry assigned per song.
+The resulting lyric sheet includes a Whisper transcription~\cite{whisper} of the reference chorus, while the intro and outro contain section tags without lyric lines.
+The four pilot songs retain their existing text specifications.
+M0 receives the full sheet for text-to-music generation.
+Each repaint pass receives only the text for the region it generates: the intro, verse, and pre-chorus in the first pass, and the outro tag in the second.
+This avoids explicitly asking the repaint model to sing the reference chorus again in $A$.
+Consequently, M0 is a control without reference \emph{audio}, not a control without information derived from $B$: its tempo, key, vocal tag, and chorus transcription remain available as text.
+
+\subsection{Baselines}\label{subsec:baselines}
+Table~\ref{tab:method_definitions} distinguishes access to reference audio, adapter training, and candidate selection.
+M0 generates from text and then inserts $B$, providing the text-only reference $A_0$ for leakage measurement.
+M1 uses the unadapted backbone with full-context repainting.
+H-$n$ varies the amount of reference audio while retaining the repaint procedure; H0 therefore differs from M0 even though neither hears $B$.
+We evaluate $n\in\{0,1,2,4\}$ on the development set and use H2 in the final trained system.
+IT2 combines H2 with the second-round DPO adapter, whereas the real-chorus Option~B uses supervised flank reconstruction; their training procedures are specified in \secref{subsec:dpo_lora}.
+
+\begin{table*}[t]
+ \centering
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \renewcommand{\arraystretch}{1.12}
+ \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.14\textwidth}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\centering\arraybackslash}p{.10\textwidth}>{\raggedright\arraybackslash}p{.28\textwidth}@{}}
+ \toprule
+ Method & Reference audio during generation & Adapter & Candidates & Role \\
+ \midrule
+ M0 & None & None & 1 & Text-to-music; recorded $B$ inserted afterward \\
+ M1 & Full $B$ & None & 1 & Full-context repaint baseline \\
+ H-$n$ & First/last $n$ bars of $B$ & None & 1 & Context ablation; H2 uses two bars per pass \\
+ IT2 & H2 & Two-round DPO & 1 & Final trained generator \\
+ M1 + picker & Full $B$ & None & 5 & Highest key/chroma RRI minus FT era penalty \\
+ Option B & H2 & Real-chorus SFT & 1 & Supervised alternative in the main table \\
+ M8 & Accompaniment from $B$ tiled into the flanks & None & 1 & Cover-based D3 diagnostic and listening anchor \\
+ \bottomrule
+ \end{tabular}
+ \caption{Method definitions. The Candidates column counts the generated songs considered for one output, not the number of repaint passes. Methods without selection are repeated over five seeds for evaluation. The Option~B row denotes the H2 variant in the main table; \secref{subsec:option_b_failure} also reports full-context Option~B. M8 is an auxiliary D3 method, rather than a D4--D6 main baseline.}
+ \label{tab:method_definitions}
+\end{table*}
+
+The M1 best-of-5 baseline selects one of five M1 candidates using the key/chroma RRI and unaugmented FT era score in \eqref{eq:rerank}.
+The final comparison does not apply a beat or seam gate before this selection: Module~1's v3 score and beat check are attached as evaluation measures after the candidate is chosen.
+This inference procedure is distinct from constructing DPO training pairs, where preferred candidates must pass beat and seam gates.
+FT2 era predictions and chord-progression RRI evaluate the selected outputs without entering the picker score.
+Methods without selection are averaged over five evaluation seeds; IT2 does not choose the best of those outputs.
+M8 uses the accompaniment of $B$ as a cover guide in the surrounding regions and then restores $B$; it serves as a D3 diagnostic and listening-test anchor.

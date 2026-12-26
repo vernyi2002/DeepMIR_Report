@@ -1,0 +1,66 @@
+# Adapted from cvpr-figure/templates/pipeline-4stage.yaml.
+# Actual ISMIR text width: 172 mm = 487.559 PDF points.
+# A symbolic protocol diagram; no image slots, simulated waveforms, or output crops.
+paper: paper.yaml
+figure:
+  id: problem-pipeline
+  venue: generic
+  width: 487.559
+  font: times
+  pptx_app: office
+  pad: 7
+layout: row
+gap: 13
+caption: >-
+  Only M1 best-of-5 selects candidates in the main comparison. The layout contains the generated
+  front $A^{-}$, recorded reference $B$, and generated outro $A^{+}$; H-$n$
+  hears $n$ reference bars per repaint pass. Bar counts are nominal. Orange marks IT2, blue the other
+  generation routes. Unselected methods retain five evaluation repetitions;
+  the picker uses harmony and FT, while FT2 and join measures evaluate outputs.
+panels:
+  - id: inputs
+    title: Inputs and layout
+    frame: dashed
+    gap: 8
+    pad: 6
+    valign: middle
+    body:
+      - {id: text, text: Text conditions, role: input}
+      - {id: reference, text: 'Recorded $B$', role: temporal}
+      - {id: layout, shape: text, text: '$A^{-}$ | $B$ | $A^{+}$', caption: '16 | 8 | 4 bars', caption_size: 7}
+  - id: generation
+    title: Generation
+    frame: dashed
+    gap: 8
+    pad: 6
+    valign: middle
+    body:
+      - {id: m0, text: 'M0: text only', role: baseline}
+      - {id: repaint, text: 'M1 / H-$n$ / Option B', role: baseline}
+      - {id: it2, text: 'IT2: H2 + DPO', role: core, bold: true}
+      - {id: passes, shape: text, text: 'Repaint: two passes', size: 7}
+  - id: handling
+    title: Candidate handling
+    frame: dashed
+    gap: 14
+    pad: 6
+    valign: middle
+    body:
+      - {id: repeats, text: "No selection\nFive evaluation repeats", role: neutral}
+      - {id: picker, text: "M1 best-of-5\nHarmony + FT", role: neutral}
+  - id: evaluation
+    title: Evaluation
+    frame: dashed
+    gap: 8
+    pad: 6
+    valign: middle
+    body:
+      - {id: era, text: 'FT2 / chord RRI', role: neutral}
+      - {id: quality, text: 'Production / quality', role: neutral}
+      - {id: joins, text: 'Seams / beat check', role: neutral}
+edges:
+  - {from: inputs.e, to: generation.w}
+  - {from: generation.e, to: repeats.w}
+  - {from: generation.e, to: picker.w}
+  - {from: repeats.e, to: evaluation.w}
+  - {from: picker.e, to: evaluation.w}
