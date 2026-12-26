@@ -1,7 +1,6 @@
 % ===== Owner: P2 =====
-% Evidence: DeepMIR_Final c6efdf1, scripts/module2/m2a.py and m2_dpo.py;
-% Google Doc Option 1; Option B draft and the 2026-12-15 run records.
-\providecommand{\pTwoVerify}[1]{\textcolor{red}{[VERIFY: #1]}}
+% Pair counts and run settings verified against the 2026-12-26 Module 2
+% evidence package. Raw pair manifests remain on Drive, outside this repo.
 \subsection{Trained Model: DPO LoRA}\label{subsec:dpo_lora}
 We train a low-rank adapter to improve the trade-off between era leakage and harmonic retention without selecting among multiple candidates at inference.
 The ACE-Step~1.5 \texttt{acestep-v15-sft} backbone remains frozen; LoRA~\cite{hu2021lora} updates the decoder's query, key, value, and output projections with rank~16, scaling parameter~32, and no adapter dropout.
@@ -9,7 +8,6 @@ IT2 denotes the second-round adapter deployed with H2, the two-bar conditioning 
 
 \textbf{Automatic preference pairs.}
 Candidate construction uses a pool of 200 older Music4All excerpts, with one excerpt per artist and evaluation material excluded.
-The archived model description reports 175 training excerpts from this pool.
 Each training canvas lasts 12~s, with a real 4~s excerpt $B$ in the middle and two 4~s flanks to generate.
 For each $B$, eight candidates share the same text and audio conditioning and differ in sampling seed.
 We select the highest-scoring candidate that satisfies the beat and seam gates, using the key/chroma and unaugmented-era score in \eqref{eq:rerank}.
@@ -42,13 +40,41 @@ The expectation is over pairs, timesteps, and noise; winner and loser share the 
 The reference is the frozen backbone with the adapter disabled, including during the second round.
 This is a flow-matching adaptation of the diffusion preference surrogate, rather than an exact likelihood-based DPO objective.
 
-\textbf{Training rounds and alternatives.}
-Round~1 uses candidates from the base model and trains the adapter for 2,000 steps.
+\textbf{Training rounds.}
+Round~1 uses candidates from the base model and trains the adapter for 2,000 steps on 525 pairs from 175 training excerpts.
 Round~2 regenerates candidates with the round-1 adapter, rebuilds the preferences, and continues from that adapter for 1,000 steps to obtain IT2.
-An earlier era-augmentation approach instead modifies the protected context through EQ, saturation, stereo width, and level matching to an older reference while retaining the original modern flanks as reconstruction targets.
-Its clean-context control uses the same repaint training setup without that augmentation.
-The earlier winner-only supervised fine-tuning approach reconstructs selected outputs without the rejected candidates or reference comparison; development runs did not preserve the desired trade-off and were not retained as the final model.
-\pTwoVerify{Reconcile the reported 175 training excerpts with the retained excerpts and pairs in each final DPO run, and confirm the learning rate and $\beta$ from its logs; source-code defaults are not run records. P3 should supply the earlier era-adaptation baseline numbers.}
+Filtering retains 501 pairs from 167 training excerpts in this round; the 175-excerpt count applies only to round~1.
+Each round has 42 validation pairs from the same 14 held-out excerpts, with no overlap between training and validation excerpts.
+Both rounds use AdamW with learning rate $2\times10^{-5}$, weight decay~0.01, $\beta=2000$, four gradient-accumulation steps, and seed~3029.
+
+\textbf{Earlier supervised alternatives.}
+The era-augmentation approach modifies the protected context through EQ, saturation, stereo width, and level matching to an older reference while retaining the original modern flanks as reconstruction targets.
+Its clean-context control uses the same repaint training setup without augmentation.
+Both use 320 training and 32 validation clips; a flow-edit aging variant retains 201 training clips and 32 validation clips after filtering for an older era prediction and chroma similarity of at least 0.8.
+These adapters train for 1,000 steps at learning rate $10^{-4}$.
+On D3, clean-context fine-tuning increases the original FT era leakage by 4.99 predicted years relative to M1 ($p=.00024$, paired Wilcoxon).
+Aging reduces this deterioration, but the flow-edit variant has an era shift close to M1 ($+0.04$ years, $p=.833$) and a higher seam score (1.20 versus 0.78).
+Winner-only supervised fine-tuning also worsens the FT era shift, from $-5.28$ to $-9.05$ years (Table~\ref{tab:p2_early_lora}).
+These development diagnostics use the original FT judge and are kept separate from the final FT2 comparisons.
+
+\begin{table}[t]
+ \centering
+ \small
+ \begin{tabular}{lrr}
+ \toprule
+ Method & Era (FT) & Seam \\
+ \midrule
+ M1 & $-5.28$ & 0.78 \\
+ Clean-context SFT & $-10.27$ & 1.08 \\
+ Aged-context SFT & $-6.39$ & 1.66 \\
+ Flow-aged SFT & $-5.24$ & 1.20 \\
+ Winner-only SFT & $-9.05$ & 0.81 \\
+ Random-candidate SFT & $-9.48$ & 0.83 \\
+ \bottomrule
+ \end{tabular}
+ \caption{Earlier supervised alternatives on D3 (24 songs). Era is the original FT predicted-year shift relative to M0; seam is $\mathrm{seam}_z$. These historical FT results are not pooled with the final FT2 results.}
+ \label{tab:p2_early_lora}
+\end{table}
 
 The separate real-chorus \emph{Option B} trains on modern flanks surrounding an inserted older excerpt.
 We align downbeat, tempo, key, and level before replacing the middle 4~s of each 12~s modern clip with $B$; the original modern flanks remain the targets.
