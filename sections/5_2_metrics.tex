@@ -26,10 +26,8 @@ song, we compute the Euclidean distance between the mean MFCCs 2--20 of the
 each seam as a $z$-score against the same song's distances more than 1.5\,s
 from either seam. We report the mean over the chorus start and end (lower is
 better; 0 means the seam is as smooth as the rest of the song). We also report
-the Module~1 join score v3 (higher is more natural) and the share of seams that
-pass its beat check (\secref{subsec:seam_critic}).
-% NOTE(P3): Alex, please confirm the v3 / beat-check wording, or point to the line in 4.4 that defines them.
-% NOTE(P1): the wording is right except "seams": v3 and the beat check are scored once per candidate, only at its join into B (both defined in 4.4; where they are scored: 6.7, "On D3--D6, ..."). Suggest: "... and the share of candidates whose join into $B$ passes its beat check".
+the Module~1 join score v3 (higher is more natural) and the share of candidates
+whose join into $B$ passes its beat check (\secref{subsec:seam_critic}).
 
 \noindent\textbf{Quality and prompt.} Production quality (PQ) is the
 production-quality score of Audiobox Aesthetics~\cite{audiobox_aesthetics}
